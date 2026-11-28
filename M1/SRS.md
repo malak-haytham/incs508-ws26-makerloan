@@ -39,7 +39,14 @@ German International University, Winter 2026
 
 ### F1:
 ### F2:
-### F3:
+### F3: ### F3: Item Status and Location Tracking
+This feature allows staff to see where an item is and who currently has it, solving the issue of lost equipment and manual tracking. 
+
+| ID | Requirement Description | Classification | Feature | Traceability |
+| :--- | :--- | :--- | :--- | :--- |
+| **R07** | The system shall allow authorized loan desk staff to view the current status (Available, Reserved, On Loan, Retired) and physical location of any item in the makerspace catalog. | FR | F3 | Case Problem: "Staff often do not know where an item is". <br> BG1. |
+| **R08** | When a check-in or check-out action is completed, the system shall update the item's status and location in the database within 5 seconds. | NFR | F3 | Case Problem: "know at any time where each item is". <br> BG1. |
+| **R09** | The system shall record a timestamp and the responsible staff member's ID every time an equipment item's status or location is modified. | FR | F3 | Case Problem: "who is responsible for it". <br> BG1. |
 ### F4:
 ### F5:
 
@@ -55,4 +62,12 @@ German International University, Winter 2026
 
 ## Appendix A: Glossary
 ## Appendix B: Analysis Models
+
+Member 3: ### Traceability Matrix
+
+| Requirement | Prototype UI / Endpoint |
+| :--- | :--- |
+| **R07** | `GET /api/tracking/:id` <br> Frontend: F3Page.tsx (View Equipment Box) |
+| **R08** | `PATCH /api/tracking/:id` <br> Frontend: F3Page.tsx (Update Status Form) |
+| **R09** | `PATCH /api/tracking/:id` (Mongoose `timestamps: true` logs the update) |
 ## Appendix C: To Be Determined List

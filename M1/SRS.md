@@ -62,7 +62,14 @@ German International University, Winter 2026
 | R03 | `tookMs` in the search response | Timing line under the search form | Compare `tookMs` and the round trip against 2000 ms |
 
 ### F2:
-### F3:
+### F3: ### F3: Item Status and Location Tracking
+This feature allows staff to see where an item is and who currently has it, solving the issue of lost equipment and manual tracking. 
+
+| ID | Requirement Description | Classification | Feature | Traceability |
+| :--- | :--- | :--- | :--- | :--- |
+| **R07** | The system shall allow authorized loan desk staff to view the current status (Available, Reserved, On Loan, Retired) and physical location of any item in the makerspace catalog. | FR | F3 | Case Problem: "Staff often do not know where an item is". <br> BG1. |
+| **R08** | When a check-in or check-out action is completed, the system shall update the item's status and location in the database within 5 seconds. | NFR | F3 | Case Problem: "know at any time where each item is". <br> BG1. |
+| **R09** | The system shall record a timestamp and the responsible staff member's ID every time an equipment item's status or location is modified. | FR | F3 | Case Problem: "who is responsible for it". <br> BG1. |
 ### F4:
 ### F5:
 
@@ -93,6 +100,14 @@ Retired items are not shown.
 - **Active reservation:** a reservation that has not been cancelled and has not yet been fulfilled by a check-out.
 
 ## Appendix B: Analysis Models
+
+Member 3: ### Traceability Matrix
+
+| Requirement | Prototype UI / Endpoint |
+| :--- | :--- |
+| **R07** | `GET /api/tracking/:id` <br> Frontend: F3Page.tsx (View Equipment Box) |
+| **R08** | `PATCH /api/tracking/:id` <br> Frontend: F3Page.tsx (Update Status Form) |
+| **R09** | `PATCH /api/tracking/:id` (Mongoose `timestamps: true` logs the update) |
 ## Appendix C: To Be Determined List
 
 - **TBD-F1-1:** Number of items in the catalogue (assumption A-01), to be confirmed with the makerspace manager.

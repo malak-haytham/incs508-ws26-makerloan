@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { ROUTE_ROLES } from '../auth/access';
 import './layout.css';
 
 const NAV = [
@@ -42,6 +43,12 @@ export default function Layout() {
   const pageName = PAGE_NAMES[location.pathname] ?? 'MakerLoan';
   const initials = user?.fullName.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() ?? 'ML';
 
+  // Show each user only the pages their role may open (same list as the route protection in App.tsx).
+  const visibleNav = NAV.filter((item) => {
+    const allowed = ROUTE_ROLES[item.to];
+    return !allowed || (!!user && allowed.includes(user.role));
+  });
+
   return (
     <div className="app-shell">
       {menuOpen && <button aria-label="Close navigation" className="sidebar-scrim" onClick={() => setMenuOpen(false)} />}
@@ -53,7 +60,7 @@ export default function Layout() {
 
         <div className="sidebar-section-label">WORKSPACE</div>
         <nav className="primary-nav" aria-label="Main navigation">
-          {NAV.map((item) => (
+          {visibleNav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

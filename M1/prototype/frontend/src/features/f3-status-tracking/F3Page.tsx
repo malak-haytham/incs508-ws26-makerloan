@@ -27,7 +27,7 @@ export default function F3Page() {
   const [error, setError] = useState<string>('');
 
   useEffect(() => {
-    // FIXED: Now fetching from our newly created /tracking/all route
+    // Fetching from the custom route we added
     axios.get<EquipmentItem[]>(`${API_BASE}/tracking/all`, { withCredentials: true })
       .then(res => setEquipmentList(res.data))
       .catch(err => {

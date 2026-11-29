@@ -72,11 +72,15 @@ export class F2CheckoutCheckinService {
     const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000);
 
+    // Borrower ids are compared as text, so reservations whose borrower is stored
+    // as a string and ones stored as an ObjectId are both matched.
+    const borrowerIdText = String(borrower._id);
+
     // Another borrower's active reservation for today blocks the check-out.
     const reservedForOther = await this.reservations.exists({
       equipment: item._id,
       status: ReservationStatus.ACTIVE,
-      borrower: { $ne: borrower._id },
+      $expr: { $ne: [{ $toString: '$borrower' }, borrowerIdText] },
       reservedFor: { $gte: startOfToday, $lt: endOfToday },
     });
     if (reservedForOther) {
@@ -87,8 +91,8 @@ export class F2CheckoutCheckinService {
     const reservation = await this.reservations
       .findOne({
         equipment: item._id,
-        borrower: borrower._id,
         status: ReservationStatus.ACTIVE,
+        $expr: { $eq: [{ $toString: '$borrower' }, borrowerIdText] },
         ...(item.status === EquipmentStatus.RESERVED
           ? {}
           : { reservedFor: { $gte: startOfToday, $lt: endOfToday } }),

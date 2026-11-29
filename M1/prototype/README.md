@@ -16,27 +16,29 @@ A working prototype of MakerLoan for Milestone 1. It demonstrates the five selec
 cd backend
 cp .env.example .env     # Windows cmd: copy .env.example .env
 # paste MONGO_URI into .env and set the two JWT secrets
-npm install
-npm run seed             # demo users + equipment (once per database)
+npm ci                   # installs exactly the versions in package-lock.json
+npm run seed             # demo users + equipment; only for a NEW database (the shared one is already seeded)
 npm run start:dev        # API: http://localhost:3000/api  Swagger: http://localhost:3000/api/docs
 ```
 
 **2. Frontend** (in a second terminal; see [`frontend/README.md`](frontend/README.md))
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev              # http://localhost:5173
 ```
 
 Run order: MongoDB → backend → frontend.
 
+Use `npm ci` rather than `npm install`: `npm install` can rewrite `package-lock.json` with your npm version's metadata, and that change should not be committed.
+
 ## Demo accounts (password `Password123`)
 
 | Account | Role | Notes |
 |---|---|---|
-| `student@giu-uni.de` | Student | Not safety-certified |
+| `student@giu-uni.de` | Student | Seeded as not safety-certified; in the shared database a briefing has since been recorded, so it is now certified |
 | `certified@giu-uni.de` | Student | Safety-certified |
-| `staff@giu-uni.de` | Staff | Not safety-certified |
+| `staff@giu-uni.de` | Staff | Not safety-certified (use for the safety-block demo) |
 | `lecturer@giu-uni.de` | Lecturer | Safety-certified |
 | `desk@giu-uni.de` | Desk assistant | Hands out and takes back equipment |
 | `manager@giu-uni.de` | Manager | Mr. Richter's role |
@@ -56,15 +58,26 @@ Backend only: log in via **Auth → POST /api/auth/login** in Swagger; the sessi
 
 ## Demo walkthrough (full loan lifecycle)
 
-_TODO (Member 4): replace with the final script once the features are merged._
+About 10 minutes. Start the backend and frontend, open http://localhost:5173 and keep Swagger (http://localhost:3000/api/docs) in a second tab. The sidebar shows each role only the pages it can use.
 
-1. **Check availability (F1):** log in as `student@giu-uni.de`, search the catalogue, see which items are available and which are take-home or in-house only.
-2. **Reserve (F1):** reserve an available item for a date; cancel a reservation.
-3. **Safety check (F5):** as `student@giu-uni.de`, try to borrow a power tool and see it blocked; as `certified@giu-uni.de` the same item is allowed.
-4. **Check out (F2):** as `desk@giu-uni.de`, hand the item to a borrower; the due date and borrower are recorded.
-5. **Track the item (F3):** see where the item is, who has it, and when it is due.
-6. **Overdue (F4):** show a loan past its due date flagged as overdue and the reminder notification.
-7. **Check in (F2):** as the desk assistant, take the item back and record its condition.
+**Before you start:** pick a take-home item that shows **Available** in step 1 (for example *Arduino Starter Kit*). The demo database is shared, so items another member is testing may show as Checked Out.
+
+| # | Who logs in | Page | Do this | What you should see | Req. |
+|---|---|---|---|---|---|
+| 1 | `student@giu-uni.de` | Availability & reservations | Search by name (e.g. "kit"), then by category | Each result has Available, Reserved or Checked Out; the timing line shows the search time against 2 s | R01, R03 |
+| 2 | `student@giu-uni.de` | Availability & reservations | Reserve the chosen item for **tomorrow**; try today's date; open "My reservations" | Tomorrow is accepted; today is refused (400); the reservation is listed and can be cancelled | R02 |
+| 3 | `desk@giu-uni.de` | Check-out & check-in | Check out a safety item (*Cordless Drill*) to **Stefan Staff** (`staff@`) | Refused: "Borrower has no valid safety briefing for this item" (403) | R14 |
+| 4 | `safety@giu-uni.de` | Safety briefings | Look up Stefan Staff's status and the briefing history; (optional) use "Log a completed briefing" for him | Status *not certified*; a recorded briefing stores borrower, staff member and time, and certifies him | R13, R15 |
+| 5 | `desk@giu-uni.de` | Check-out & check-in | Check out the chosen item to Sara Student (`student@`). For the overdue step use Swagger **POST /api/loans/checkout** with a `dueDate` about one minute ahead (the page only offers whole days) | Loan created; it appears under "Items currently out" with borrower and due date. In-house items (e.g. *Jigsaw*) are refused | R04, R06 |
+| 6 | `desk@giu-uni.de` | Item tracking | Select the item | Status **ON_LOAN**, location "With borrower", current holder = Sara Student | R07, R08 |
+| 7 | `desk@giu-uni.de` | Overdue loans | Wait until the due time has passed (the job runs every minute) or press **Run overdue check now** | The loan is listed as **OVERDUE** with the flag time, **EMAIL** to `student@giu-uni.de`, the reminder time and the delay (≤ 15 min). The "R11 this month" card shows the percentage. The Desk page shows an **OVERDUE** badge on the same loan | R10, R11, R12 |
+| 8 | `desk@giu-uni.de` | Check-out & check-in | Check the item in, condition *Good* | Loan returned; it leaves "Items currently out" and the Overdue page | R05 |
+| 9 | `desk@giu-uni.de` | Item tracking | Select the item again; optionally change its location (e.g. "Shelf A") | Status **AVAILABLE**, location "Makerspace shelf"; an update stores who changed it | R07, R09 |
+| 10 | `student@giu-uni.de` | Availability & reservations | Search again; cancel the reservation from step 2 | The item is Available again; the reservation is cancelled | R01, R02 |
+
+**Access checks (any time):** as `student@`, the Desk, Tracking, Overdue and Safety pages are hidden, and calling their endpoints in Swagger returns 403; logged out, they return 401.
+
+**Clean-up:** check in every loan you created and cancel test reservations, so the shared database stays usable for the next person.
 
 ## Traceability: requirements ↔ prototype
 

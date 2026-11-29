@@ -18,7 +18,9 @@ export class F2CheckoutCheckinController {
   @Roles(Role.DESK_ASSISTANT, Role.MANAGER)
   @ApiOperation({
     summary: 'Check out an item to a borrower',
-    description: 'R04: The desk assistant hands an item to a borrower; the system records the borrower and the due date.',
+    description:
+      'R04: The desk assistant hands an item to a borrower; the system records the borrower and the due date. ' +
+      'R14 (F5): checkout is rejected for safety-controlled equipment when the borrower is not safety-certified.',
   })
   @ApiResponse({ status: 201, description: 'Loan created' })
   @ApiResponse({ status: 400, description: 'Invalid input, past due date, or in-house-only item', type: ErrorResponseDto })

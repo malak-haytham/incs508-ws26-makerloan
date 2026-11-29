@@ -5,15 +5,18 @@
 import { NestFactory } from '@nestjs/core';
 import { getModelToken } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
+import { Model } from 'mongoose';
 import { AppModule } from './app.module';
 import { Role } from './common/enums/role.enum';
 import { Equipment } from './equipment/schemas/equipment.schema';
+import { SafetyBriefing, SafetyBriefingDocument } from './safety/schemas/safety-briefing.schema';
 import { UsersService } from './users/users.service';
 
 async function run() {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
   const users = app.get(UsersService);
   const equipment = app.get(getModelToken(Equipment.name));
+  const briefings = app.get<Model<SafetyBriefingDocument>>(getModelToken(SafetyBriefing.name));
   const passwordHash = await bcrypt.hash('Password123', 10);
 
   const seedUsers: [string, string, Role, boolean][] = [
@@ -29,6 +32,23 @@ async function run() {
     const email = `${k}@giu-uni.de`;
     if (!(await users.findByEmailWithSecrets(email))) {
       await users.create({ universityId: `U${1000 + i}`, fullName, email, passwordHash, role, safetyCertified });
+    }
+  }
+  const safetyOfficer = await users.findByEmailWithSecrets('safety@giu-uni.de');
+  if (!safetyOfficer || safetyOfficer.role !== Role.SAFETY_OFFICER) {
+    throw new Error('The safety officer demo account is missing or has the wrong role');
+  }
+  for (const email of ['certified@giu-uni.de', 'lecturer@giu-uni.de']) {
+    const borrower = await users.findByEmailWithSecrets(email);
+    if (!borrower || ![Role.STUDENT, Role.STAFF, Role.LECTURER].includes(borrower.role)) {
+      throw new Error(`The certified borrower demo account is missing or has the wrong role: ${email}`);
+    }
+    if (!(await briefings.exists({ user: borrower._id }))) {
+      await briefings.create({ user: borrower._id, recordedBy: safetyOfficer._id, briefedAt: new Date() });
+    }
+    if (!borrower.safetyCertified) {
+      borrower.safetyCertified = true;
+      await borrower.save();
     }
   }
   if ((await equipment.countDocuments()) === 0) {

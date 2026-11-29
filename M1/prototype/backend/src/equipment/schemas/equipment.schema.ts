@@ -31,5 +31,9 @@ export class Equipment {
   @Prop({ type: Types.ObjectId, ref: 'User', default: null }) currentHolder?: Types.ObjectId | null;
   /** Reference into the finance department's asset register. */
   @Prop() assetRegisterId?: string;
+  
+  /** R09: who made the last change to the status/location. */
+  @Prop({ type: Types.ObjectId, ref: 'User', default: null }) lastModifiedBy?: Types.ObjectId | null;
 }
+
 export const EquipmentSchema = SchemaFactory.createForClass(Equipment);

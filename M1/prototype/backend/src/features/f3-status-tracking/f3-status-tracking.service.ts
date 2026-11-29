@@ -25,16 +25,21 @@ export class F3StatusTrackingService {
       name: item.name, 
       status: item.status, 
       location: item.location,
-      currentHolder: item.currentHolder 
+      currentHolder: item.currentHolder,
+      lastModifiedBy: item.lastModifiedBy // Added for R09
     };
   }
 
-  // R08 & R09: Update status/location
-  async updateStatus(equipmentId: string, dto: UpdateStatusDto) {
+  // R08 & R09: Update status/location and save the staff ID
+  async updateStatus(equipmentId: string, dto: UpdateStatusDto, userId: string) {
     const item = await this.equipmentModel
       .findByIdAndUpdate(
         equipmentId,
-        { status: dto.status, location: dto.location },
+        { 
+          status: dto.status, 
+          location: dto.location,
+          lastModifiedBy: userId // <--- This saves the user ID (R09)
+        },
         { new: true },
       )
       .exec();
@@ -43,7 +48,8 @@ export class F3StatusTrackingService {
     return { 
       id: item._id, 
       status: item.status, 
-      location: item.location 
+      location: item.location,
+      lastModifiedBy: item.lastModifiedBy // Returns the ID to Swagger
     };
   }
 }

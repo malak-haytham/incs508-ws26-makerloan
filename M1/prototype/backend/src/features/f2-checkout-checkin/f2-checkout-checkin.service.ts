@@ -63,16 +63,39 @@ export class F2CheckoutCheckinService {
       throw new ForbiddenException('Borrower has no valid safety briefing for this item');
     }
 
-    let reservation: ReservationDocument | null = null;
-    if (item.status === EquipmentStatus.RESERVED) {
-      reservation = await this.reservations.findOne({
+    if (item.status !== EquipmentStatus.AVAILABLE && item.status !== EquipmentStatus.RESERVED) {
+      throw new ConflictException(`Item is not available (status: ${item.status})`);
+    }
+
+    // F1 stores a reservation as one calendar day (midnight UTC); use the same day boundaries.
+    const now = new Date();
+    const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000);
+
+    // Another borrower's active reservation for today blocks the check-out.
+    const reservedForOther = await this.reservations.exists({
+      equipment: item._id,
+      status: ReservationStatus.ACTIVE,
+      borrower: { $ne: borrower._id },
+      reservedFor: { $gte: startOfToday, $lt: endOfToday },
+    });
+    if (reservedForOther) {
+      throw new ConflictException('Item is reserved for another borrower today');
+    }
+
+    // The borrower's own active reservation is fulfilled further down.
+    const reservation = await this.reservations
+      .findOne({
         equipment: item._id,
         borrower: borrower._id,
         status: ReservationStatus.ACTIVE,
-      });
-      if (!reservation) throw new ConflictException('Item is reserved by another borrower');
-    } else if (item.status !== EquipmentStatus.AVAILABLE) {
-      throw new ConflictException(`Item is not available (status: ${item.status})`);
+        ...(item.status === EquipmentStatus.RESERVED
+          ? {}
+          : { reservedFor: { $gte: startOfToday, $lt: endOfToday } }),
+      })
+      .sort({ reservedFor: 1 });
+    if (item.status === EquipmentStatus.RESERVED && !reservation) {
+      throw new ConflictException('Item is reserved by another borrower');
     }
 
     // Atomic update so two desks cannot check out the same item.

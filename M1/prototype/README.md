@@ -81,25 +81,25 @@ About 10 minutes. Start the backend and frontend, open http://localhost:5173 and
 
 ## Traceability: requirements ↔ prototype
 
-_TODO (Member 2, traceability owner): complete once the SRS is final. The same table is kept in `../SRS.md`._
+Types follow the SRS (`../SRS.md`): FR = functional, NFR = non-functional, C = constraint. Endpoints are listed in Swagger at http://localhost:3000/api/docs.
 
 | Requirement | Feature | Type (FR/NFR/C) | Backend endpoint (Swagger) | Frontend screen |
 |---|---|---|---|---|
-| R01 | F1 | | | |
-| R02 | F1 | | | |
-| R03 | F1 | | | |
-| R04 | F2 | | | |
-| R05 | F2 | | | |
-| R06 | F2 | | | |
-| R07 | F3 | | | |
-| R08 | F3 | | | |
-| R09 | F3 | | | |
-| R10 | F4 | | | |
-| R11 | F4 | | | |
-| R12 | F4 | | | |
-| R13 | F5 | | | |
-| R14 | F5 | | | |
-| R15 | F5 | | | |
+| R01 | F1 | FR | `GET /api/availability` | Availability & reservations: search form and results table |
+| R02 | F1 | FR | `POST /api/reservations`, `GET /api/reservations/mine`, `PATCH /api/reservations/:id/cancel` | Availability & reservations: Reserve button, date picker, My reservations |
+| R03 | F1 | NFR | `GET /api/availability` (`tookMs` in the response) | Availability & reservations: timing line under the search form |
+| R04 | F2 | FR | `POST /api/loans/checkout` (form data: `GET /api/loans/borrowers`, `GET /api/loans/available-equipment`) | Check-out & check-in: "Check out an item" form |
+| R05 | F2 | FR | `POST /api/loans/:id/checkin` | Check-out & check-in: Check in panel (condition and note) |
+| R06 | F2 | FR | `GET /api/loans/active` | Check-out & check-in: "Items currently out" table |
+| R07 | F3 | FR | `GET /api/tracking/all`, `GET /api/tracking/:id` | Item tracking |
+| R08 | F3 | NFR | `POST /api/loans/checkout` and `POST /api/loans/:id/checkin` (they update the item's status and location); result visible in `GET /api/tracking/:id` | Check-out & check-in page; Item tracking shows the updated status and location |
+| R09 | F3 | FR | `PATCH /api/tracking/:id` | Item tracking: update form |
+| R10 | F4 | FR | Every-minute job and `POST /api/overdue/run` (flag); `GET /api/overdue`; status OVERDUE in `GET /api/loans/active` | Overdue loans page; OVERDUE badge in the desk table |
+| R11 | F4 | NFR | Same job sends the first reminder; `GET /api/overdue/timeliness` | Overdue loans page: "Reminder sent", "Delay" and "R11 this month" |
+| R12 | F4 | C | Email is the only reminder channel, sent to the borrower's university address (simulated); `GET /api/overdue` | Overdue loans page: "Reminder sent to" column |
+| R13 | F5 | FR | `POST /api/safety/briefings` | Safety briefings: record briefing form and history |
+| R14 | F5 | FR | `POST /api/loans/checkout` (safety gate), `GET /api/safety/status/:borrowerId` | Check-out & check-in; Safety briefings |
+| R15 | F5 | NFR | `GET /api/safety/borrowers`, `GET /api/safety/briefings`, `GET /api/safety/status/:borrowerId`, `POST /api/safety/briefings` (role guards) | Safety briefings |
 
 ## Notes
 - Never commit `.env` files; they contain database credentials.

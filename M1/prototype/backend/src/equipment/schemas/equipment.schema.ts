@@ -34,6 +34,10 @@ export class Equipment {
   
   /** R09: who made the last change to the status/location. */
   @Prop({ type: Types.ObjectId, ref: 'User', default: null }) lastModifiedBy?: Types.ObjectId | null;
+
+  // ADDED: Tells TypeScript about Mongoose's automatic timestamps
+  updatedAt?: Date;
+  createdAt?: Date;
 }
 
 export const EquipmentSchema = SchemaFactory.createForClass(Equipment);

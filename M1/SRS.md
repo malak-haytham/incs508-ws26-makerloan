@@ -105,9 +105,9 @@ Member 3: ### Traceability Matrix
 
 | Requirement | Prototype UI / Endpoint |
 | :--- | :--- |
-| **R07** | `GET /api/tracking/:id` <br> Frontend: F3Page.tsx (View Equipment Box) |
+| **R07** | `GET /api/tracking/all` and `GET /api/tracking/:id` <br> Frontend: F3Page.tsx (View Equipment Box) |
 | **R08** | `PATCH /api/tracking/:id` <br> Frontend: F3Page.tsx (Update Status Form) |
-| **R09** | `PATCH /api/tracking/:id` (Mongoose `timestamps: true` logs the update) |
+| **R09** | `PATCH /api/tracking/:id` (Updates `lastModifiedBy` field and returns it in the response) |
 ## Appendix C: To Be Determined List
 
 - **TBD-F1-1:** Number of items in the catalogue (assumption A-01), to be confirmed with the makerspace manager.

@@ -59,9 +59,10 @@
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--color-blue);
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
   font: inherit;
+  min-height: 44px;
 }
 
 .f1 input:focus,
@@ -79,10 +80,7 @@
   color: var(--color-blush);
   font: inherit;
   cursor: pointer;
-}
-
-.f1-btn:hover:not(:disabled) {
-  background: var(--color-slate);
+  min-height: 44px;
 }
 
 .f1-btn:disabled {
@@ -93,10 +91,6 @@
 .f1-btn.secondary {
   background: var(--color-blush);
   color: var(--color-navy);
-}
-
-.f1-btn.secondary:hover:not(:disabled) {
-  background: var(--color-accent-soft);
 }
 
 /* Table */
@@ -171,22 +165,7 @@
   color: var(--color-muted);
 }
 
-/* Messages */
-.f1-msg {
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  border: 1px solid;
-}
-
-.f1-msg.success {
-  background: var(--color-highlight-soft);
-  border-color: var(--color-blue);
-  color: var(--color-slate);
-}
-
-.f1-msg.error {
-  background: var(--color-accent-soft);
-  border-color: var(--color-mauve);
-  color: var(--color-ink);
+@media (hover: hover) and (pointer: fine) {
+  .f1-btn:hover:not(:disabled) { background: var(--color-slate); }
+  .f1-btn.secondary:hover:not(:disabled) { background: var(--color-accent-soft); }
 }

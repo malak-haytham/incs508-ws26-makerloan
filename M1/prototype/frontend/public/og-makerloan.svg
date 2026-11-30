@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">MakerLoan</title>
+  <desc id="description">Equipment lending, organized for the GIU makerspace.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1b32"/>
+      <stop offset="0.62" stop-color="#0d1e4c"/>
+      <stop offset="1" stop-color="#26415e"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e5c9d7"/>
+      <stop offset="1" stop-color="#83a6ce"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <circle cx="940" cy="315" r="205" fill="none" stroke="#e5c9d7" stroke-opacity=".24" stroke-width="2"/>
+  <ellipse cx="940" cy="315" rx="150" ry="215" fill="none" stroke="#83a6ce" stroke-opacity=".3" stroke-width="2" transform="rotate(32 940 315)"/>
+  <rect x="852" y="227" width="176" height="176" rx="28" fill="url(#card)" transform="rotate(-7 940 315)"/>
+  <text x="940" y="300" fill="#26415e" font-family="Arial,sans-serif" font-size="29" font-weight="700" text-anchor="middle">ML</text>
+  <text x="940" y="350" fill="#0d1e4c" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle">GIU MAKERSPACE</text>
+  <rect x="80" y="90" width="64" height="64" rx="16" fill="#e5c9d7"/>
+  <text x="112" y="137" fill="#0d1e4c" font-family="Georgia,serif" font-size="42" font-weight="700" text-anchor="middle">M</text>
+  <text x="168" y="132" fill="#e5c9d7" font-family="Arial,sans-serif" font-size="42" font-weight="700">maker<tspan fill="#83a6ce">loan</tspan></text>
+  <text x="80" y="320" fill="#ffffff" font-family="Arial,sans-serif" font-size="58" font-weight="700" letter-spacing="-2">Equipment lending,</text>
+  <text x="80" y="390" fill="#ffffff" font-family="Arial,sans-serif" font-size="58" font-weight="700" letter-spacing="-2">organized.</text>
+  <text x="84" y="446" fill="#e5c9d7" font-family="Arial,sans-serif" font-size="23">Manage shared equipment, loans, and safety records.</text>
+  <text x="84" y="555" fill="#83a6ce" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3">MAKERSPACE OPERATIONS · GIU</text>
+</svg>

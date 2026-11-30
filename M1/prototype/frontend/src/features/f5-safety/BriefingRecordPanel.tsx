@@ -30,9 +30,10 @@ export function BriefingRecordPanel({ borrowers, borrowerId, selected, search, b
           value={search}
           onChange={(event) => onSearch(event.target.value)}
           aria-controls="safety-borrower"
+          disabled={busy}
         />
         <label htmlFor="safety-borrower">Borrower</label>
-        <select id="safety-borrower" data-req="R13" value={borrowerId} onChange={(event) => onBorrowerChange(event.target.value)} required>
+        <select id="safety-borrower" data-req="R13" value={borrowerId} onChange={(event) => onBorrowerChange(event.target.value)} required disabled={busy}>
           {borrowers.length === 0 && <option value="">No matching active borrowers</option>}
           {selected && !borrowers.some((borrower) => borrower._id === selected._id) && <option value={selected._id}>{selected.fullName} · {selected.email}</option>}
           {borrowers.map((borrower) => <option key={borrower._id} value={borrower._id}>{borrower.fullName} · {borrower.email}</option>)}

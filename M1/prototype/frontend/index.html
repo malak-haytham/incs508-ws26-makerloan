@@ -5,7 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0d1e4c" />
     <meta name="description" content="MakerLoan helps the GIU makerspace manage shared equipment and lending." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MakerLoan · Makerspace operations" />
+    <meta property="og:description" content="Manage shared equipment, lending activity, and safety records from one simple workspace." />
+    <meta property="og:image" content="/og-makerloan.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:url" content="/og-makerloan.png" />
+    <meta property="og:image:alt" content="MakerLoan equipment lending for the GIU makerspace" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>MakerLoan · Makerspace operations</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('makerloan-theme');
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
+          ? savedTheme
+          : systemPrefersDark ? 'dark' : 'light';
+      } catch (error) {
+        console.warn('Could not read the saved MakerLoan theme; using the system preference.', error);
+        document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+    </script>
   </head>
   <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>

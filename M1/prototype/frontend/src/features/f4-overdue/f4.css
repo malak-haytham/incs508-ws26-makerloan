@@ -4,16 +4,13 @@
 
 .f4-toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 14px; }
 .f4-btn { background: var(--color-navy); border: 0; border-radius: 8px; color: var(--color-blush); font-weight: 650; padding: 9px 16px; }
-.f4-btn:hover:not(:disabled) { background: var(--color-slate); }
 .f4-btn:disabled { opacity: 0.55; }
 .f4-btn.secondary { background: var(--color-blush); color: var(--color-navy); margin-left: 8px; padding: 5px 11px; }
-.f4-btn.secondary:hover { background: var(--color-mauve); color: #fff; }
+.f4-btn, .f4-btn.secondary { min-height: 44px; }
 .f4-muted { color: var(--color-muted); font-size: 0.86rem; }
 .f4-muted.small { font-size: 0.76rem; margin-top: 3px; }
 
 .f4-msg { border-left: 5px solid; border-radius: 8px; margin: 14px 0; padding: 10px 14px; font-size: 0.9rem; }
-.f4-msg.success { background: var(--color-highlight-soft); border-color: var(--color-blue); color: var(--color-slate); }
-.f4-msg.error { background: var(--color-blush); border-color: var(--color-mauve); }
 .f4-msg.info { background: var(--color-accent-soft); border-color: var(--color-mauve); color: var(--color-slate); margin-top: 20px; }
 
 .f4-stats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 18px; }
@@ -29,7 +26,7 @@
 .f4-table { border-collapse: collapse; font-size: 0.87rem; min-width: 760px; width: 100%; }
 .f4-table th { background: var(--color-slate); color: var(--color-blush); font-weight: 650; padding: 9px 12px; text-align: left; white-space: nowrap; }
 .f4-table td { border-bottom: 1px solid var(--color-blush); padding: 9px 12px; vertical-align: top; }
-.f4-table tr:nth-child(even) td { background: #faf3f7; }
+.f4-table tr:nth-child(even) td { background: var(--color-accent-soft); }
 
 .f4-badge { border-radius: 999px; display: inline-block; font-size: 0.7rem; font-weight: 750; padding: 2px 9px; }
 .f4-badge.overdue { background: var(--color-mauve); color: #fff; }
@@ -39,3 +36,8 @@
 .f4-badge.late { background: var(--color-navy); color: var(--color-blush); }
 
 .f4-note { color: var(--color-muted); font-size: 0.8rem; line-height: 1.55; margin: 14px 2px 30px; max-width: 760px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .f4-btn:hover:not(:disabled) { background: var(--color-slate); }
+  .f4-btn.secondary:hover:not(:disabled) { background: var(--color-mauve); color: #fff; }
+}

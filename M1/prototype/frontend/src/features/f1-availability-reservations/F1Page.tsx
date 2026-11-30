@@ -4,9 +4,11 @@
  * R02: reserve an item for a future calendar day (borrowers only)
  * R03: search response time shown against the 2-second target
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
+import RequestError from '../../components/RequestError';
+import { useToast } from '../../components/ToastContext';
 import './f1.css';
 
 type Availability = 'AVAILABLE' | 'RESERVED' | 'CHECKED_OUT';
@@ -25,6 +27,11 @@ interface MyReservation {
   reservedFor: string;
   status: 'ACTIVE' | 'CANCELLED' | 'FULFILLED';
 }
+interface RequestFailure {
+  id: string;
+  message: string;
+  retry: () => Promise<void>;
+}
 
 const LABEL: Record<Availability, string> = {
   AVAILABLE: 'Available',
@@ -38,6 +45,7 @@ const tomorrow = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().
 
 export default function F1Page() {
   const { user } = useAuth();
+  const { showToast } = useToast();
   const canReserve = !!user && BORROWERS.includes(user.role);
 
   const [search, setSearch] = useState('');
@@ -48,12 +56,28 @@ export default function F1Page() {
   const [tookMs, setTookMs] = useState<number | null>(null);
   const [roundTripMs, setRoundTripMs] = useState<number | null>(null);
   const [reservations, setReservations] = useState<MyReservation[]>([]);
+  const [reservationsLoading, setReservationsLoading] = useState(false);
   const [reserving, setReserving] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [busyAction, setBusyAction] = useState('');
   const [date, setDate] = useState('');
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+  const [requestErrors, setRequestErrors] = useState<RequestFailure[]>([]);
+  const searchInFlight = useRef(false);
+  const actionInFlight = useRef(false);
+
+  const clearRequestError = useCallback((id: string) => {
+    setRequestErrors((errors) => errors.filter((failure) => failure.id !== id));
+  }, []);
+
+  const reportRequestError = useCallback((id: string, message: string, retry: () => Promise<void>) => {
+    setRequestErrors((errors) => [...errors.filter((failure) => failure.id !== id), { id, message, retry }]);
+  }, []);
 
   const runSearch = useCallback(async () => {
+    if (searchInFlight.current) return;
+    searchInFlight.current = true;
+    setSearching(true);
+    clearRequestError('search');
     const params: Record<string, string> = {};
     if (search.trim()) params.search = search.trim();
     if (category.trim()) params.category = category.trim();
@@ -65,20 +89,26 @@ export default function F1Page() {
       setRoundTripMs(Math.round(performance.now() - t0));
       setItems(data.items);
       setTookMs(data.tookMs);
-      setError('');
     } catch (e) {
-      setError(errorMessage(e));
+      reportRequestError('search', errorMessage(e), async () => { await runSearch(); });
+    } finally {
+      searchInFlight.current = false;
+      setSearching(false);
     }
-  }, [search, category, takeHome, availability]);
+  }, [search, category, takeHome, availability, clearRequestError, reportRequestError]);
 
   const loadReservations = useCallback(async () => {
     if (!canReserve) return;
+    setReservationsLoading(true);
     try {
       setReservations((await api.get('/reservations/mine')).data);
+      clearRequestError('reservations');
     } catch (e) {
-      setError(errorMessage(e));
+      reportRequestError('reservations', errorMessage(e), loadReservations);
+    } finally {
+      setReservationsLoading(false);
     }
-  }, [canReserve]);
+  }, [canReserve, clearRequestError, reportRequestError]);
 
   useEffect(() => {
     runSearch();
@@ -86,29 +116,39 @@ export default function F1Page() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const reserve = async (equipmentId: string) => {
-    setError('');
-    setMessage('');
+  const reserve = async (equipmentId: string, reservationDate = date) => {
+    if (actionInFlight.current || !reservationDate) return;
+    actionInFlight.current = true;
+    setBusyAction(`reserve:${equipmentId}`);
+    clearRequestError(`reserve:${equipmentId}`);
     try {
-      await api.post('/reservations', { equipmentId, date });
-      setMessage('Reservation created.');
+      await api.post('/reservations', { equipmentId, date: reservationDate });
+      showToast('Reservation created.');
       setReserving(null);
       setDate('');
       await Promise.all([runSearch(), loadReservations()]);
     } catch (e) {
-      setError(errorMessage(e));
+      reportRequestError(`reserve:${equipmentId}`, errorMessage(e), async () => { await reserve(equipmentId, reservationDate); });
+    } finally {
+      actionInFlight.current = false;
+      setBusyAction('');
     }
   };
 
   const cancel = async (id: string) => {
-    setError('');
-    setMessage('');
+    if (actionInFlight.current) return;
+    actionInFlight.current = true;
+    setBusyAction(`cancel:${id}`);
+    clearRequestError(`cancel:${id}`);
     try {
       await api.patch(`/reservations/${id}/cancel`);
-      setMessage('Reservation cancelled.');
+      showToast('Reservation cancelled.');
       await Promise.all([runSearch(), loadReservations()]);
     } catch (e) {
-      setError(errorMessage(e));
+      reportRequestError(`cancel:${id}`, errorMessage(e), async () => { await cancel(id); });
+    } finally {
+      actionInFlight.current = false;
+      setBusyAction('');
     }
   };
 
@@ -143,7 +183,7 @@ export default function F1Page() {
               <option value="RESERVED">Reserved</option>
               <option value="CHECKED_OUT">Checked Out</option>
             </select>
-            <button type="submit" className="f1-btn">Search</button>
+            <button type="submit" className="f1-btn" disabled={searching}>{searching ? 'Searching…' : 'Search'}</button>
           </form>
 
           {tookMs !== null && (
@@ -152,8 +192,9 @@ export default function F1Page() {
               {roundTripMs !== null && (roundTripMs <= 2000 ? ' · within 2 s' : ' · over 2 s')}
             </p>
           )}
-          {message && <p className="f1-msg success">{message}</p>}
-          {error && <p className="f1-msg error">{error}</p>}
+          {requestErrors.map((failure) => (
+            <RequestError key={failure.id} message={failure.message} onRetry={failure.retry} retrying={searching || reservationsLoading || busyAction !== ''} />
+          ))}
 
           <div className="f1-scroll">
             <table className="f1-table">
@@ -183,29 +224,37 @@ export default function F1Page() {
                       {canReserve &&
                         it.availability !== 'CHECKED_OUT' &&
                         (reserving === it._id ? (
-                          <span className="f1-reserve">
+                          <form className="f1-reserve" onSubmit={(event) => { event.preventDefault(); void reserve(it._id); }}>
                             <input
                               type="date"
+                              aria-label="Reservation date"
                               min={tomorrow()}
                               value={date}
+                              disabled={busyAction === `reserve:${it._id}`}
                               onChange={(e) => setDate(e.target.value)}
+                              required
                             />
-                            <button className="f1-btn" disabled={!date} onClick={() => reserve(it._id)}>
-                              Confirm
+                            <button className="f1-btn" type="submit" disabled={!date || busyAction === `reserve:${it._id}`}>
+                              {busyAction === `reserve:${it._id}` ? 'Reserving…' : 'Confirm'}
                             </button>
                             <button
                               className="f1-btn secondary"
+                              type="button"
+                              disabled={busyAction === `reserve:${it._id}`}
                               onClick={() => {
                                 setReserving(null);
                                 setDate('');
+                                clearRequestError(`reserve:${it._id}`);
                               }}
                             >
                               Close
                             </button>
-                          </span>
+                          </form>
                         ) : (
                           <button
                             className="f1-btn"
+                            type="button"
+                            disabled={busyAction !== ''}
                             onClick={() => {
                               setReserving(it._id);
                               setDate('');
@@ -250,8 +299,8 @@ export default function F1Page() {
                       <td>{r.status}</td>
                       <td>
                         {r.status === 'ACTIVE' && (
-                          <button className="f1-btn secondary" onClick={() => cancel(r._id)}>
-                            Cancel
+                          <button className="f1-btn secondary" type="button" disabled={busyAction !== ''} onClick={() => void cancel(r._id)}>
+                          {busyAction === `cancel:${r._id}` ? 'Cancelling…' : 'Cancel'}
                           </button>
                         )}
                       </td>

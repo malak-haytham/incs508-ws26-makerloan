@@ -1,56 +1,180 @@
 # Software Requirements Specification for MakerLoan
 
-Version 0.1 (draft)
-Prepared by: TODO
+Version 1.0
+
+Prepared by: Malak Haytham, Arwa Ismail, Marwan Abdelaal, Renad Hesham, Mohamed Amro
+
 German International University, Winter 2026
+
+Date: 2026-11-30
 
 ## Revision History
 
 | Name | Date | Reason For Changes | Version |
 |------|------|--------------------|---------|
-| Malak Haytham | 2026-11-27 | Added F1 (availability search and reservations): R01–R03, BR-01, assumption A-01, open points | 0.1 |
-| Marwan Abdelaal | 2026-11-29 | Added F5 case/prototype traceability for R13–R15 and clarified R14 ownership | 0.1 |
-| Mohamed Amro | 2026-11-29 | Added F4 (overdue handling): R10–R12, case/prototype traceability, open points | 0.1 |
+| Malak Haytham | 2026-11-27 | Added F1 (availability search and reservations): R01–R03, BR-01, assumption A-01 | 0.1 |
+| Arwa Ismail | 2026-11-28 | Added F3 (item status and location tracking): R07–R09 | 0.2 |
+| Renad Hesham | 2026-11-29 | Added F2 (desk check-out and check-in): R04–R06 | 0.3 |
+| Mohamed Amro | 2026-11-29 | Added F4 (overdue handling): R10–R12 with classification and case source | 0.4 |
+| Marwan Abdelaal | 2026-11-29 | Added F5 (safety verification): R13–R15 | 0.5 |
+| Malak Haytham | 2026-11-30 | Integrated all features; completed sections 1–3, 5 and 6, the classification tables, the traceability table and the appendices | 1.0 |
 
 ## 1. Introduction
 
 ### 1.1 Purpose
+
+This document says what **MakerLoan** has to do. MakerLoan is a web system for managing equipment loans in a university makerspace. It has five features (F1–F5) and 15 requirements (R01–R15). This is version 1.0, written for Milestone 1 of INCS508 Requirements Engineering.
+
 ### 1.2 Document Conventions
+
+- Requirements are numbered **R01–R15** and written with "shall". Each is typed as **Functional (FR)**, **Non-functional (NFR)** or **Constraint (C)**.
+- Business rules are **BR-xx**, assumptions are **A-xx** and open points are **TBD-xx**. Appendix C collects the open points.
+- F1 has R01–R03, F2 has R04–R06, F3 has R07–R09, F4 has R10–R12 and F5 has R13–R15.
+- Every feature has a priority (High, Medium or Low) in its section 4 description.
+
 ### 1.3 Intended Audience and Reading Suggestions
+
+| Reader | What to read |
+|---|---|
+| Makerspace Manager (Mr. Jonas Richter, client and budget owner) | 1.4, 2.2, section 4 |
+| Safety Officer (Ms. Grace Okafor) | 5.2, 5.5, F5 |
+| Finance (Mr. Paul Becker, asset register) | 2.5, 3.3 |
+| University IT (hosting and identity management) | 2.4, 2.5, 3.3, 3.4 |
+| Loan desk assistants and borrowers | 2.3, section 4 |
+| Developers and testers | Sections 3, 4, 5 and the traceability table in Appendix B |
+
+Section 2 describes the product in general and section 3 the interfaces. Section 4 gives the requirements, feature by feature. Section 5 covers what applies to the whole system. The appendices hold the glossary, the traceability table and the open points.
+
 ### 1.4 Product Scope
+
+Today the makerspace runs on paper slips and shared spreadsheets. Items get lost, reservations clash, and it's hard to tell where a piece of equipment is. MakerLoan replaces both with one web system: the equipment catalogue, reservations, check-out and check-in, status tracking, overdue handling and safety checks.
+
+The system supports four business goals:
+
+- **BG1:** Know at any time where each item is and who is responsible for it.
+- **BG2:** Let borrowers check availability and reserve equipment without visiting the desk.
+- **BG3:** Reduce overdue and lost equipment.
+- **BG4:** Make sure safety-relevant equipment is only used by people who are allowed to use it.
+
+**In scope:** equipment catalogue, availability, reservations, desk check-out and check-in, status and location tracking, overdue handling, safety compliance checks.
+
+**Out of scope:** purchasing new equipment, booking rooms or machines that never leave the makerspace, deep repair management.
+
 ### 1.5 References
+
+1. MakerLoan case description and project description, INCS508 Requirements Engineering, German International University (GIU), Winter 2026. This is the source of the stakeholders, business goals BG1–BG4, the five core areas, the scope and the constraints used in this document.
+2. IEEE Std 830-1998, *IEEE Recommended Practice for Software Requirements Specifications*, IEEE Computer Society, 1998. The sample SRS documents supplied for the course (Web Publishing System, Book E-Commerce System, Urban Platforms, I2V third-party delivery) are based on it, and this document follows the course SRS template (sections 1 to 6 and appendices).
+3. MakerLoan Milestone 1 prototype, repository `incs508-ws26-makerloan` (README with the demo walkthrough, `M1/QA-CHECKLIST.md`, `M1/prototype/docs/F4-OVERDUE.md`).
+4. MakerLoan backend API documentation (Swagger), available at `/api/docs` when the prototype backend is running. It lists the endpoints named in Appendix B.
 
 ## 2. Overall Description
 
 ### 2.1 Product Perspective
+
+MakerLoan is a new system that replaces the paper slips and shared spreadsheets. It does depend on two university systems: university accounts (single sign-on) for identity, and the finance asset register, which equipment records have to follow. University IT handles hosting and identity management. The prototype fakes the university accounts with its own login and a few demo users, and it isn't connected to the asset register.
+
 ### 2.2 Product Functions
+
+- **F1 Availability search and reservations:** borrowers search the catalogue, see whether an item is Available, Reserved or Checked Out, and reserve it for a future day.
+- **F2 Desk check-out and check-in:** loan desk assistants hand out and take back equipment and record its condition.
+- **F3 Item status and location tracking:** loan desk staff can see where an item is, what state it is in and who has it.
+- **F4 Overdue handling:** the system flags loans that are past their due date and reminds the borrower.
+- **F5 Safety verification:** safety briefings are recorded, and safety-relevant equipment is only checked out to borrowers who are safety-certified.
+
 ### 2.3 User Classes and Characteristics
+
+| User class | Description | What they use |
+|---|---|---|
+| Borrowers (students, staff including lecturers) | Request and use equipment, usually occasional users | F1 |
+| Loan desk assistants | Hand out and take back equipment, frequent users at the desk | F2, F3, F4, F5 (view) |
+| Makerspace Manager | Oversees the makerspace | F2, F3, F4, F5 (view) |
+| Safety Officer | Records safety briefings and checks compliance | F5 |
+
+Everyone logs in with a university account, and section 5.5 shows what each class may do. Borrowers come in now and then and need a simple search and reservation page. Loan desk assistants are students who use the system all day, often with a queue waiting, so check-out and check-in must take few steps. The manager and the safety officer use it occasionally to review and to record briefings. This is the team's own picture of the users (assumption A-03).
+
 ### 2.4 Operating Environment
+
+MakerLoan runs in a normal web browser on a computer or a phone. The server side is hosted by University IT. We assume the current versions of Chrome, Edge, Firefox and Safari (assumption A-04). The hosting platform, operating system and versions still have to be agreed with University IT (TBD-ALL-2). The prototype uses a MongoDB Atlas database and a Node.js server.
+
 ### 2.5 Design and Implementation Constraints
 
-- Overdue reminders are limited to email through the university's existing email service, as specified in R12 (F4).
+These limits apply to the whole system:
+
+- It has to work with the existing university accounts (single sign-on and identity management).
+- It has to follow the finance asset register kept by Finance.
+- It has to stay within a fixed budget.
+- The prototype is built with a NestJS and TypeScript backend on MongoDB (Mongoose), a React frontend built with Vite, and an API documented in Swagger.
+- The backend does all validation and permission checks. The interface only hides what a user may not use.
+- Login tokens are kept in secure browser cookies and are never sent in a response body.
+
+The first three come from the case. One constraint is also written as a numbered requirement: R12 (F4) limits overdue reminders to email, sent through the university's existing email service.
 
 ### 2.6 User Documentation
+
+The prototype has a README that explains how to run it, and Swagger documents the backend API. There's no separate user manual for Milestone 1. The demo walkthrough in the README shows each feature in use.
+
 ### 2.7 Assumptions and Dependencies
 
-- **A-01 (F1):** The equipment catalogue is small enough that a search returns results within the time stated in R03. The number of items is to be confirmed with the makerspace manager (see Appendix C).
+- **A-01 (F1):** R03 is measured against a catalogue of 7 items, which is the size of the prototype catalogue. The size of the real makerspace catalogue still has to be confirmed with the Makerspace Manager (TBD-F1-1).
+- **A-02:** In the prototype, university accounts are simulated by the login, and reminder emails (F4) are mock emails.
+- **A-03:** The user class descriptions in section 2.3 are the team's understanding and haven't been confirmed with the client.
+- **A-04:** The browsers listed in section 2.4 are the team's assumption.
+- **A-05:** The Makerspace Manager may also process check-outs and check-ins (see BR-04).
+- **Dependency:** University IT provides hosting and identity management.
+- **Dependency:** Finance provides the asset register that equipment records must adhere to.
 
 ## 3. External Interface Requirements
 
 ### 3.1 User Interfaces
+
+MakerLoan is used through a web interface with a sidebar and one page per area. Each user only sees the pages their role may use.
+
+| Page | Used by |
+|---|---|
+| Overview | everyone |
+| Availability and reservations (F1) | everyone, reservations by borrowers only |
+| Check-out and check-in (F2) | loan desk assistants, manager |
+| Item tracking (F3) | loan desk assistants, manager |
+| Overdue loans (F4) | loan desk assistants, manager |
+| Safety briefings (F5) | loan desk assistants, manager, safety officer |
+
+All pages share one colour palette and layout. Errors appear as readable messages on the page. A user who opens a page they aren't allowed to use sees an "access restricted" or "staff only" message.
+
 ### 3.2 Hardware Interfaces
+
+The case doesn't mention any dedicated hardware. In the prototype, items are picked by selecting them in the system. Whether the desk uses barcode scanners or label printers is still open (TBD-ALL-5).
+
 ### 3.3 Software Interfaces
+
+- **Database:** MongoDB stores users, equipment, loans, reservations and safety briefings.
+- **University accounts (SSO):** used for login and identity. Simulated by the prototype login.
+- **Finance asset register:** equipment records must follow it. The interface still has to be agreed with Finance, Mr. Paul Becker (TBD-ALL-3). The prototype doesn't connect to it.
+- **Email service:** used for overdue reminders (F4). Mock emails in the prototype.
+- **REST API:** the frontend talks to the backend through a JSON API documented in Swagger.
+
 ### 3.4 Communications Interfaces
+
+The frontend and backend talk to each other over HTTP(S) using JSON, and login uses secure cookies. Overdue reminders go out by email to the borrower's university address.
 
 ## 4. System Features
 
-### F1: Availability Search and Reservations
+### 4.1 F1: Availability Search and Reservations
 
-**Description.** Borrowers (students, staff and lecturers) look up equipment in the makerspace catalogue, see whether an item is Available, Reserved or Checked Out, and reserve an item for a future day without visiting the loan desk. This supports business goal BG2 and, through the status shown for every item, BG1.
+#### 4.1.1 Description and Priority
 
-**Business rule used by this feature.** BR-01 (availability status), defined in section 5.5.
+Borrowers (students, staff and lecturers) look up equipment in the makerspace catalogue and see whether each item is Available, Reserved or Checked Out. They can also reserve an item for a future day without going to the loan desk. This supports business goal BG2. Priority: High.
 
-**Functional requirements**
+**Business rule used by this feature:** BR-01 (availability status), defined in section 5.5.
+
+#### 4.1.2 Stimulus/Response Sequences
+
+| Stimulus | Response |
+|---|---|
+| A borrower enters an item name or category and starts a search | The system lists the matching items with their availability status |
+| A borrower chooses a future day for an item and confirms | The system creates the reservation, or explains why it cannot (item checked out, already reserved that day, date not in the future) |
+| A user who is not a borrower tries to reserve | The system refuses |
+
+#### 4.1.3 Functional Requirements
 
 | ID | Type | Requirement |
 |----|------|-------------|
@@ -58,83 +182,159 @@ German International University, Winter 2026
 | R02 | Functional | The system shall let an authenticated borrower reserve an item for one selected future calendar day, provided the item is not Checked Out at the time of the request and has no active reservation for that day. |
 | R03 | Non-functional (performance) | The system shall return and display the results of an R01 search within 2 seconds, measured from submitting the query to displaying the results, for at least 95% of searches against the catalogue size stated in assumption A-01. |
 
-**Traceability (prototype)**
+**Classification and source (case description)**
 
-| Requirement | Backend | Frontend | How to check |
-|-------------|---------|----------|--------------|
-| R01 | `GET /api/availability` | Search form and results table on the availability page | Search by name and by category and check the status column |
-| R02 | `POST /api/reservations` | Reserve button and date picker | Reserve for a future date; today's date gives 400, a repeat gives 409, a checked-out item gives 400 |
-| R03 | `tookMs` in the search response | Timing line under the search form | Compare `tookMs` and the round trip against 2000 ms |
+| ID | Class | Where it comes from in the case | Business goal |
+|----|-------|---------------------------------|---------------|
+| R01 | FR | Problem: the paper slips and shared spreadsheets make it hard to track equipment. Feature: a searchable catalogue showing what items exist and their real-time availability | BG2 |
+| R02 | FR | Problem: scheduling conflicts. Feature: borrowers can reserve items in advance to ensure availability before visiting the desk | BG2 |
+| R03 | NFR | BG2 only works if borrowers get an answer without waiting. The figures (2 seconds, 95%) are the team's own target, not stated in the case, and are to be confirmed with the client (A-01, TBD-F1-1) | BG2 |
 
-### F2:
-### F3: ### F3: Item Status and Location Tracking
-This feature allows staff to see where an item is and who currently has it, solving the issue of lost equipment and manual tracking. 
+None of the three F1 requirements is a constraint (C). The constraints for the whole system are in section 2.5.
 
-| ID | Requirement Description | Classification | Feature | Traceability |
-| :--- | :--- | :--- | :--- | :--- |
-| **R07** | The system shall allow authorized loan desk staff to view the current status (Available, Reserved, On Loan, Retired) and physical location of any item in the makerspace catalog. | FR | F3 | Case Problem: "Staff often do not know where an item is". <br> BG1. |
-| **R08** | When a check-in or check-out action is completed, the system shall update the item's status and location in the database within 5 seconds. | NFR | F3 | Case Problem: "know at any time where each item is". <br> BG1. |
-| **R09** | The system shall record a timestamp and the responsible staff member's ID every time an equipment item's status or location is modified. | FR | F3 | Case Problem: "who is responsible for it". <br> BG1. |
-### F4: Overdue Handling
+### 4.2 F2: Desk Check-out and Check-in
 
-Case statement 7, "Overdue handling": "The system flags overdue loans and sends reminders." This feature supports business goal BG3 (reduce overdue and lost equipment). Stakeholders: loan desk student assistants (see overdue loans), borrowers (receive reminders), University IT (email service and university accounts), Mr. Richter (small, fixed budget).
+#### 4.2.1 Description and Priority
 
-**Requirements**
+Loan desk assistants process the loans. They hand equipment to a borrower with a due date, record the item's condition, and confirm the return when the item comes back. This supports BG1. Priority: High.
+
+#### 4.2.2 Stimulus/Response Sequences
+
+| Stimulus | Response |
+|---|---|
+| The desk assistant selects a borrower, an item and a due date and confirms check-out | The system records the loan and marks the item as Checked Out, or refuses (safety briefing missing, item for in-house use only, due date not in the future, item already out) |
+| The desk assistant checks an item in and records its condition | The system closes the loan, records the condition and makes the item available again |
+
+#### 4.2.3 Functional Requirements
+
+| ID | Type | Requirement |
+|----|------|-------------|
+| R04 | Functional | The system shall allow authorized loan desk staff to check out an item to a borrower, recording the borrower, the item, the due date, the item's condition at hand-out, and who issued the loan and when. |
+| R05 | Functional | The system shall allow authorized loan desk staff to check in a borrowed item, recording its condition on return (good, damaged or missing parts, with an optional note), closing the loan and making the item available again. |
+| R06 | Functional | The system shall show authorized loan desk staff the items that are currently on loan, with the item, the borrower, the due date and the status of each loan (Active or Overdue). |
+
+**Classification and source (case description)**
+
+| ID | Class | Where it comes from in the case | Business goal |
+|----|-------|---------------------------------|---------------|
+| R04 | FR | Problem: lost items on paper slips. Feature: a digital workflow for assistants to process loans | BG1 |
+| R05 | FR | Feature: record item condition and confirm returns | BG1 |
+| R06 | FR | Business goal: know at any time where each item is and who is responsible for it | BG1 |
+
+None of the three F2 requirements is a constraint (C). The rules that check-out enforces (future due date, in-house items refused, safety briefing needed, a reserved item only to the borrower who reserved it, an item already out refused) are not separate requirements. The safety rule is written once, as R14 in F5.
+
+### 4.3 F3: Item Status and Location Tracking
+
+#### 4.3.1 Description and Priority
+
+This feature lets staff see where an item is and who has it. It addresses lost equipment and manual tracking. It supports BG1. Priority: Medium.
+
+#### 4.3.2 Stimulus/Response Sequences
+
+| Stimulus | Response |
+|---|---|
+| Loan desk staff open an item | The system shows its status, location and current holder |
+| Loan desk staff change an item's status or location | The system saves the change |
+| A check-out or check-in is completed | The system updates the item's status and location |
+
+#### 4.3.3 Functional Requirements
+
+| ID | Type | Requirement |
+|----|------|-------------|
+| R07 | Functional | The system shall allow authorized loan desk staff to view the current status (Available, Reserved, On Loan, Retired) and physical location of any item in the makerspace catalog. |
+| R08 | Non-functional | When a check-in or check-out action is completed, the system shall update the item's status and location in the database within 5 seconds. |
+| R09 | Functional | The system shall record a timestamp and the responsible staff member's ID every time an equipment item's status or location is modified. |
+
+Source of each requirement (case description): R07 "Staff often do not know where an item is" (BG1). R08 "know at any time where each item is" (BG1). R09 "who is responsible for it" (BG1). "On Loan" means the same as "Checked Out" in BR-01 (see the glossary).
+
+### 4.4 F4: Overdue Handling
+
+#### 4.4.1 Description and Priority
+
+The system checks loans against their due date, flags the ones that are overdue and reminds the borrower, so the desk doesn't have to chase people by hand. This supports BG3. Priority: Medium.
+
+#### 4.4.2 Stimulus/Response Sequences
+
+| Stimulus | Response |
+|---|---|
+| A loan passes its due date and time and the item has not been checked in | The system flags the loan as Overdue and sends the first reminder to the borrower's university email address |
+| Loan desk staff or the manager open the overdue page | The system shows overdue loans, reminders sent and how many reminders met the timing target |
+
+#### 4.4.3 Functional Requirements
 
 | ID | Type | Requirement |
 |----|------|-------------|
 | R10 | Functional | When a loan's due date and time has passed and the item has not been checked in, the system shall flag the loan as Overdue so that loan desk assistants can see it in the list of active loans. |
 | R11 | Non-functional (timeliness) | The system shall send the first reminder for an overdue loan to the borrower within 15 minutes after the loan is flagged as Overdue, for at least 95% of overdue loans in a calendar month, measured as the difference between the flag timestamp and the reminder-sent timestamp in the system log. |
-| R12 | Constraint | Overdue reminders shall be sent only by email, through the university's existing email service, to the borrower's university account address. Rationale: borrowers already have university accounts; the budget is small and fixed. |
+| R12 | Constraint | Overdue reminders shall be sent only by email, through the university's existing email service, to the borrower's university account address. |
 
-**Traceability (case and prototype)**
+**Classification and source (case description)**
 
-| Requirement | Case / business goal | Backend | Frontend | How to check |
-|-------------|----------------------|---------|----------|--------------|
-| R10 | Case statement 7; BG3 | Every-minute job and `POST /api/overdue/run` (flag); `GET /api/overdue`; `OVERDUE_FLAGGED` audit entry | Overdue loans page ("Flagged overdue" column); `OVERDUE` badge in the F2 active-loans table | Check out an item with a due time a minute ahead; after it passes, the loan shows as Overdue on both pages. A loan checked in before its due time is never flagged |
-| R11 | Case statement 7; BG3 | Same job sends the first reminder; `OVERDUE_REMINDER_SENT` audit entry with flag time, sent time and delay; `GET /api/overdue/timeliness` | "Reminder sent" and "Delay" columns; "R11 this month" card | Delay per loan is shown against 15 minutes; the timeliness endpoint returns the month's percentage and whether 95% is met |
-| R12 | Case statement 7; BG3; constraints: university accounts, fixed budget | Email is the only reminder channel; address is the borrower's university account; email is simulated (log, notification and audit entry) | "Reminder sent to" column (EMAIL and address) | Every reminder record has channel `email` and the borrower's university address |
+| ID | Class | Where it comes from in the case | Business goal |
+|----|-------|---------------------------------|---------------|
+| R10 | FR | Case statement 7: "The system flags overdue loans and sends reminders" | BG3 |
+| R11 | NFR (timeliness) | Case statement 7. The 15 minutes and 95% are the team's own target, not from the case | BG3 |
+| R12 | C | Case statement 7. The case leaves the notification channel open; the team chose email because borrowers already have university accounts (a known constraint) and the budget is small and fixed | BG3 |
 
-### F5: Safety Briefing Verification
+R12 is the team's own choice of channel and can change if someone wants a different one. R10 only uses "due date and time" and doesn't define loan periods, so it doesn't overlap with F2. The prototype sends mock emails (assumption A-02).
 
-Safety staff record completed briefings so the loan desk can verify a borrower's training before lending safety-relevant equipment. This feature supports business goal BG4.
+### 4.5 F5: Safety Verification
 
-**Functional requirements**
+#### 4.5.1 Description and Priority
+
+The system makes sure safety-relevant equipment (power tools, for example) only goes to people who have a safety briefing on record. Authorized staff (loan desk assistants, managers and safety officers) record the briefings, and check-out of safety-relevant equipment is blocked for anyone who isn't safety-certified. This supports BG4. Priority: High.
+
+#### 4.5.2 Stimulus/Response Sequences
+
+| Stimulus | Response |
+|---|---|
+| A safety officer records a completed briefing for a borrower | The system saves who recorded it and when, and marks the borrower as certified |
+| The desk checks out safety-relevant equipment to a borrower without a briefing | The system refuses the check-out |
+| An unauthorised user opens the safety pages or calls their functions | The system refuses |
+
+#### 4.5.3 Functional Requirements
 
 | ID | Type | Requirement |
 |----|------|-------------|
-| R13 | Functional | When an authorized staff member records that a borrower completed a safety briefing, the system shall store the borrower, the recording staff member, and the completion date and time, and mark the borrower as safety-certified. |
-| R14 | Functional | When equipment requires a safety briefing, the system shall reject checkout if the selected borrower is not safety-certified. |
+| R13 | Functional | When an authorized staff member records a completed safety briefing, the system shall save the borrower, the recording staff member, and the completion date and time, and shall mark the borrower as safety-certified. |
+| R14 | Functional | When equipment requires a safety briefing, the system shall reject check-out if the borrower is not safety-certified. |
+| R15 | Non-functional (access control) | The system shall allow only desk assistants, managers, or safety officers to record briefings or view briefing records and borrower certification status; other roles shall receive an authorization error (HTTP 403). |
 
-**Traceability (case and prototype)**
+**Classification and source (case description)**
 
-| Requirement | Case / business goal | Backend | Frontend | How to check |
-|-------------|----------------------|---------|----------|--------------|
-| R13 | BG4 — Safety briefing verification | `POST /api/safety/briefings`; `SafetyBriefing` record and audit log | F5 Record briefing form and briefing history | Record a briefing; verify borrower, staff member, server completion time, certification, and audit entry |
-| R14 | BG4 — Safety briefing verification | F2 `POST /api/loans/checkout` safety gate; F5 `GET /api/safety/status/:borrowerId` | F2 Desk checkout and F5 certification status | An uncertified borrower is rejected for safety-controlled equipment before state changes; certified borrowers and non-safety equipment pass |
+| ID | Class | Where it comes from in the case | Business goal |
+|----|-------|---------------------------------|---------------|
+| R13 | FR | Feature: system records safety briefings for users | BG4 |
+| R14 | FR | Feature: safety-relevant equipment (for example power tools) can only be loaned to users who have a valid safety briefing recorded | BG4 |
+| R15 | NFR (security, access control) | BG4: make sure safety-relevant equipment is only used by people who are allowed to use it. The case does not name the roles; the three roles are the team's choice | BG4 |
 
-R14 is an F5 requirement enforced by the F2 checkout operation. It is distinct from R04 (recording a check-out), R05 (recording a check-in), and R06 (listing active loans); the shared checkout endpoint does not make these requirements duplicates.
+None of the three F5 requirements is a constraint (C). R14 belongs to F5, but it is enforced when the desk checks an item out in F2 (R04), so it isn't repeated as an F2 requirement.
 
 ## 5. Other Nonfunctional Requirements
 
 ### 5.1 Performance Requirements
 
-- The search response time is specified in R03 (F1).
-- The time to send the first overdue reminder is specified in R11 (F4).
+Performance targets are stated next to their features: R03 (F1, search time, 2 seconds) and R08 (F3, status update, 5 seconds). The timing for overdue reminders is in F4 (R11).
 
 ### 5.2 Safety Requirements
+
+Safety-relevant equipment (power tools, for example) may only be loaned to people with a valid safety briefing recorded (BG4, BR-02). F5 records the briefings and F2 refuses check-out without one. What counts as a valid briefing, and whether it expires, still has to be confirmed with the Safety Officer, Ms. Grace Okafor (TBD-ALL-4). Until then the prototype treats a recorded briefing as valid with no expiry date. The case gives no expiry, so we haven't made one up.
+
 ### 5.3 Security Requirements
 
-| ID | Type | Requirement |
-|----|------|-------------|
-| R15 | Non-functional (security) | The system shall permit only desk assistants, managers, and safety officers to view briefing records or borrower certification, or to record briefing completion. Any other authenticated role shall receive HTTP 403. |
+These rules apply to the whole system and aren't counted among R01–R15:
 
-**Traceability (case and prototype)**
+- Every function needs a logged-in university account.
+- The backend checks permissions on every request. Hiding a page in the interface is only a convenience.
+- Passwords are stored only as hashes and are never returned.
+- Login tokens are kept in secure browser cookies.
+- Check-outs and check-ins are written to an audit log.
+- Item and loan updates at check-out and check-in are atomic, so two desks can't check out the same item or return the same loan twice.
 
-| Requirement | Case / business goal | Backend | Frontend | How to check |
-|-------------|----------------------|---------|----------|--------------|
-| R15 | BG4 — Safety briefing verification | `GET /api/safety/borrowers`, `GET /api/safety/briefings`, `GET /api/safety/status/:borrowerId`, `POST /api/safety/briefings`; role guards | F5 safety staff page | Allowed roles can view and record; borrower roles receive 403 and unauthenticated requests receive 401 |
 ### 5.4 Software Quality Attributes
+
+We state no other quality attributes. The case gives no figures for usability, availability or maintainability, and we haven't invented any. R03, R08 and R11 are the only measurable quality targets, and their figures are the team's own.
+
 ### 5.5 Business Rules
 
 **BR-01 Availability status.** Every item in the catalogue has one of three statuses:
@@ -145,28 +345,103 @@ R14 is an F5 requirement enforced by the F2 checkout operation. It is distinct f
 
 Retired items are not shown.
 
+**BR-02 Safety briefing.** Equipment marked as safety-relevant may only be checked out to a borrower who has a valid safety briefing recorded (BG4). *Source: project description.*
+
+**BR-03 In-house items.** Items marked for in-house use stay in the makerspace and are not checked out; take-home items may leave the makerspace. *Source: project description (catalogue shows in-house or take-home).*
+
+**BR-04 Who may do what.**
+
+| Function | Borrowers | Desk assistant | Manager | Safety officer |
+|---|---|---|---|---|
+| Search the catalogue (R01) | yes | yes | yes | yes |
+| Reserve an item (R02) | yes | no | no | no |
+| Check out and check in (F2) | no | yes | yes | no |
+| View and update item status and location (F3) | no | yes | yes | no |
+| View overdue loans (F4) | no | yes | yes | no |
+| View safety briefings and certification status (F5, R15) | no | yes | yes | yes |
+| Record a safety briefing (F5, R13, R15) | no | yes | yes | yes |
+
+The manager may also process check-outs and check-ins (assumption A-05).
+
 ## 6. Other Requirements
+
+The system keeps data on users (with role and safety status), equipment (with status, location, condition and whether it is in-house or take-home), reservations, loans and safety briefings. We found no further requirements (internationalisation, legal, reuse), and the case doesn't mention any.
 
 ## Appendix A: Glossary
 
-- **Borrower:** a student, staff member or lecturer who borrows equipment.
-- **Active reservation:** a reservation that has not been cancelled and has not yet been fulfilled by a check-out.
+| Term | Definition |
+|---|---|
+| Active reservation | A reservation that has not been cancelled and has not yet been fulfilled by a check-out |
+| Audit log | A record of who did what and when, kept for check-out and check-in |
+| Available | An item that is neither Checked Out nor Reserved (BR-01) |
+| Borrower | A student, staff member or lecturer who borrows equipment |
+| Catalogue | The list of all equipment that exists in the makerspace |
+| Check-in | The desk process of taking an item back and recording its condition |
+| Check-out | The desk process of handing an item to a borrower with a due date |
+| Checked Out | An item that is currently on loan (BR-01). "On Loan" (used in F3) means the same |
+| In-house item | An item that must stay in the makerspace |
+| Loan | The record of an item handed to a borrower, from check-out until check-in |
+| Loan desk assistant | The student assistant who hands out and takes back equipment |
+| Makerspace Manager | The person in charge of the makerspace and the project client (Mr. Jonas Richter) |
+| Overdue | A loan that has passed its due date and time and has not been returned |
+| Reserved | An item that is not Checked Out and has an active reservation for the current day (BR-01) |
+| Safety briefing | A short safety instruction a borrower must complete before using safety-relevant equipment |
+| Safety-relevant equipment | Equipment that needs a valid safety briefing, for example power tools |
+| Safety Officer | The person who ensures safety compliance (Ms. Grace Okafor) |
+| SSO | Single sign-on: login with the existing university account |
+| Take-home item | An item that may leave the makerspace |
 
 ## Appendix B: Analysis Models
 
-Member 3: ### Traceability Matrix
+### Traceability: requirements to prototype
 
-| Requirement | Prototype UI / Endpoint |
-| :--- | :--- |
-| **R07** | `GET /api/tracking/all` and `GET /api/tracking/:id` <br> Frontend: F3Page.tsx (View Equipment Box) |
-| **R08** | `PATCH /api/tracking/:id` <br> Frontend: F3Page.tsx (Update Status Form) |
-| **R09** | `PATCH /api/tracking/:id` (Updates `lastModifiedBy` field and returns it in the response) |
+| Requirement | Prototype (backend and frontend) | How to check |
+|---|---|---|
+| R01 | `GET /api/availability`; search form and results table on the Availability page | Search by name and category and check the status column |
+| R02 | `POST /api/reservations`; reserve button and date picker | Reserve for a future date; today's date gives 400, a repeat gives 409, a checked-out item gives 400 |
+| R03 | `tookMs` in the search response; timing line under the search form | Compare `tookMs` and the round trip against 2000 ms |
+| R04 | `POST /api/loans/checkout`; "Check out an item" card on the Check-out page (/desk); helper lists `GET /api/loans/borrowers` and `GET /api/loans/available-equipment` | Log in as desk@, pick a borrower, an item and a future due date; the item becomes On Loan |
+| R05 | `POST /api/loans/{id}/checkin`; check-in panel on /desk | Check the loan in with a condition; the loan becomes Returned and the item Available |
+| R06 | `GET /api/loans/active`; "Items currently out" table on /desk | Compare the table with the items that are On Loan |
+| R07 | `GET /api/tracking/:id` and `GET /api/tracking/all`; Item tracking page | Open an item and check status and location |
+| R08 | The status and location update happens inside `POST /api/loans/checkout` and `POST /api/loans/{id}/checkin` (F2); the Check-out page | Check out or check in an item and compare the item's update time with the loan time (within 5 seconds) |
+| R09 | `PATCH /api/tracking/:id`; equipment `lastModifiedBy` and update timestamp | Change an item's location as desk@ and check that the staff ID and the time are recorded |
+| R10 | Job that runs every minute and flags late loans; `POST /api/overdue/run`; `GET /api/overdue`; status Overdue in `GET /api/loans/active`; Overdue loans page | Check out an item with a due time a few minutes ahead; after that time the loan shows as Overdue (tested: flagged 1.3 seconds after the due time) |
+| R11 | `GET /api/overdue/timeliness`; flag time, reminder time and delay stored on the loan | Compare the delay with 15 minutes and read the monthly percentage against 95% (tested: 0.7 seconds, 100%) |
+| R12 | Reminder record with channel `email` and the borrower's university address, shown by `GET /api/overdue`; mock email in the prototype | Check that the reminder channel is email and the address is the borrower's (tested) |
+| R13 | `POST /api/safety/briefings`; Record briefing form and history on the Safety briefings page | Record a briefing and check the borrower, the staff member, the time and the certification |
+| R14 | Safety check inside `POST /api/loans/checkout` (F2); `GET /api/safety/status/:borrowerId` (F5) | Check out a power tool to an uncertified borrower: refused before anything changes; to a certified borrower: allowed |
+| R15 | Role checks on the F5 safety endpoints; Safety briefings page | Desk, manager and safety officer succeed; a student gets 403; a logged-out user gets 401 |
+
 ## Appendix C: To Be Determined List
 
-- **TBD-F1-1:** Number of items in the catalogue (assumption A-01), to be confirmed with the makerspace manager.
+- **TBD-F1-1:** Number of items in the real makerspace catalogue (the prototype has 7, assumption A-01), to be confirmed with the Makerspace Manager.
 - **TBD-F1-2:** Pickup time and how long a reservation is held.
 - **TBD-F1-3:** Cancelling a reservation and viewing "my reservations". The prototype provides both, but R01–R03 do not cover them.
 - **TBD-F1-4:** University accounts and single sign-on are simulated by the prototype login.
-- **TBD-F4-1:** Whether a reminder is repeated after the first one, and how often. R11 covers only the first reminder; the prototype sends only one.
-- **TBD-F4-2:** Whether a grace period applies after the due date and time. R10 has none, and the prototype flags a loan as soon as the due time has passed.
-- **TBD-F4-3:** The connection to the university's email service (R12). The prototype simulates sending; University IT must provide access.
+- **TBD-F4-1:** Whether the client wants a grace period after the due time before a loan counts as overdue, and whether reminders repeat after the first one. R10–R12 define an overdue loan as one whose due date and time has passed, with one first reminder to the borrower.
+- **TBD-ALL-1:** Priority (High, Medium, Low) of each feature, to be confirmed with the client.
+- **TBD-ALL-2:** Hosting platform and environment agreed with University IT.
+- **TBD-ALL-3:** Interface to the finance asset register (Finance, Mr. Paul Becker).
+- **TBD-ALL-4:** What counts as a valid safety briefing and how long it lasts (Safety Officer).
+- **TBD-ALL-5:** Whether the desk uses barcode scanners or label printers (client).
+
+## Appendix D: Requirements Classification Summary
+
+| ID | Feature | Class | Business goal |
+|----|---------|-------|---------------|
+| R01 | F1 | FR | BG2 |
+| R02 | F1 | FR | BG2 |
+| R03 | F1 | NFR | BG2 |
+| R04 | F2 | FR | BG1 |
+| R05 | F2 | FR | BG1 |
+| R06 | F2 | FR | BG1 |
+| R07 | F3 | FR | BG1 |
+| R08 | F3 | NFR | BG1 |
+| R09 | F3 | FR | BG1 |
+| R10 | F4 | FR | BG3 |
+| R11 | F4 | NFR | BG3 |
+| R12 | F4 | C | BG3 |
+| R13 | F5 | FR | BG4 |
+| R14 | F5 | FR | BG4 |
+| R15 | F5 | NFR | BG4 |

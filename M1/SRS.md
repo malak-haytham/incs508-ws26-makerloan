@@ -149,7 +149,7 @@ The case doesn't mention any dedicated hardware. In the prototype, items are pic
 - **Database:** MongoDB stores users, equipment, loans, reservations and safety briefings.
 - **University accounts (SSO):** used for login and identity. Simulated by the prototype login.
 - **Finance asset register:** equipment records must follow it. The interface still has to be agreed with Finance, Mr. Paul Becker (TBD-ALL-3). The prototype doesn't connect to it.
-- **Email service:** used for overdue reminders (F4). Mock emails in the prototype.
+- **Email service:** used for overdue reminders (F4). Mock emails in the prototype. Access to the university email service is still open (TBD-F4-2).
 - **REST API:** the frontend talks to the backend through a JSON API documented in Swagger.
 
 ### 3.4 Communications Interfaces
@@ -276,7 +276,7 @@ The system checks loans against their due date, flags the ones that are overdue 
 | R11 | NFR (timeliness) | Case statement 7. The 15 minutes and 95% are the team's own target, not from the case | BG3 |
 | R12 | C | Case statement 7. The case leaves the notification channel open; the team chose email because borrowers already have university accounts (a known constraint) and the budget is small and fixed | BG3 |
 
-R12 is the team's own choice of channel and can change if someone wants a different one. R10 only uses "due date and time" and doesn't define loan periods, so it doesn't overlap with F2. The prototype sends mock emails (assumption A-02).
+The channel in R12 follows from known constraints (existing university accounts, small fixed budget) and is to be confirmed with the client and University IT. R10 only uses "due date and time" and doesn't define loan periods. R10 defines when a loan becomes Overdue, and R06 (F2) shows that status in the list of active loans. R11 also requires that a first reminder is sent: an overdue loan without a reminder counts against the 95%. The prototype sends mock emails (assumption A-02).
 
 ### 4.5 F5: Safety Verification
 
@@ -328,7 +328,7 @@ These rules apply to the whole system and aren't counted among R01–R15:
 - The backend checks permissions on every request. Hiding a page in the interface is only a convenience.
 - Passwords are stored only as hashes and are never returned.
 - Login tokens are kept in secure browser cookies.
-- Check-outs and check-ins are written to an audit log.
+- Check-outs and check-ins are written to an audit log. Overdue flags and reminders are written to the audit log too.
 - Item and loan updates at check-out and check-in are atomic, so two desks can't check out the same item or return the same loan twice.
 
 ### 5.4 Software Quality Attributes
@@ -372,7 +372,7 @@ The system keeps data on users (with role and safety status), equipment (with st
 | Term | Definition |
 |---|---|
 | Active reservation | A reservation that has not been cancelled and has not yet been fulfilled by a check-out |
-| Audit log | A record of who did what and when, kept for check-out and check-in |
+| Audit log (system log) | A record of who did what and when, kept for check-out, check-in, overdue flags and reminders (F4) |
 | Available | An item that is neither Checked Out nor Reserved (BR-01) |
 | Borrower | A student, staff member or lecturer who borrows equipment |
 | Catalogue | The list of all equipment that exists in the makerspace |
@@ -406,8 +406,8 @@ The system keeps data on users (with role and safety status), equipment (with st
 | R07 | `GET /api/tracking/:id` and `GET /api/tracking/all`; Item tracking page | Open an item and check status and location |
 | R08 | The status and location update happens inside `POST /api/loans/checkout` and `POST /api/loans/{id}/checkin` (F2); the Check-out page | Check out or check in an item and compare the item's update time with the loan time (within 5 seconds) |
 | R09 | `PATCH /api/tracking/:id`; equipment `lastModifiedBy` and update timestamp | Change an item's location as desk@ and check that the staff ID and the time are recorded |
-| R10 | Job that runs every minute and flags late loans; `POST /api/overdue/run`; `GET /api/overdue`; status Overdue in `GET /api/loans/active`; Overdue loans page | Check out an item with a due time a few minutes ahead; after that time the loan shows as Overdue (tested: flagged 1.3 seconds after the due time) |
-| R11 | `GET /api/overdue/timeliness`; flag time, reminder time and delay stored on the loan | Compare the delay with 15 minutes and read the monthly percentage against 95% (tested: 0.7 seconds, 100%) |
+| R10 | Job that runs every minute and flags late loans; `POST /api/overdue/run`; `GET /api/overdue`; status Overdue in `GET /api/loans/active`; Overdue loans page | Check out an item with a due time a few minutes ahead; after that time the loan shows as Overdue (tested: flagged by the job 20–23 s after the due time) |
+| R11 | `GET /api/overdue/timeliness`; flag time and reminder-sent time in the audit log (OVERDUE_FLAGGED, OVERDUE_REMINDER_SENT); delay shown by `GET /api/overdue` | Compare the delay with 15 minutes and read the monthly percentage against 95% (tested: 0.7 seconds, 100%) |
 | R12 | Reminder record with channel `email` and the borrower's university address, shown by `GET /api/overdue`; mock email in the prototype | Check that the reminder channel is email and the address is the borrower's (tested) |
 | R13 | `POST /api/safety/briefings`; Record briefing form and history on the Safety briefings page | Record a briefing and check the borrower, the staff member, the time and the certification |
 | R14 | Safety check inside `POST /api/loans/checkout` (F2); `GET /api/safety/status/:borrowerId` (F5) | Check out a power tool to an uncertified borrower: refused before anything changes; to a certified borrower: allowed |
@@ -420,6 +420,7 @@ The system keeps data on users (with role and safety status), equipment (with st
 - **TBD-F1-3:** Cancelling a reservation and viewing "my reservations". The prototype provides both, but R01–R03 do not cover them.
 - **TBD-F1-4:** University accounts and single sign-on are simulated by the prototype login.
 - **TBD-F4-1:** Whether the client wants a grace period after the due time before a loan counts as overdue, and whether reminders repeat after the first one. R10–R12 define an overdue loan as one whose due date and time has passed, with one first reminder to the borrower.
+- **TBD-F4-2:** Access to the university email service for reminders, to be agreed with University IT.
 - **TBD-ALL-1:** Priority (High, Medium, Low) of each feature, to be confirmed with the client.
 - **TBD-ALL-2:** Hosting platform and environment agreed with University IT.
 - **TBD-ALL-3:** Interface to the finance asset register (Finance, Mr. Paul Becker).

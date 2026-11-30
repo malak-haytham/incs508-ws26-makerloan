@@ -23,6 +23,11 @@ The Vite dev server proxies `/api` to `http://localhost:3000`, so the frontend a
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Serve the production build locally |
 
+## Appearance and request feedback
+- The theme is selected before the app renders, using the saved preference or the operating-system preference. The workspace toggle saves future changes.
+- Requests time out after 15 seconds; failed operations show an error and a retry action. Success notifications pause while hovered or while the browser tab is hidden.
+- The social preview artwork is `public/og-makerloan.png` (1200 × 630). Set the `og:image` metadata in `index.html` to its absolute URL when deploying, since the current root-relative path is intended for local development.
+
 ## Structure
 ```
 src/
@@ -35,7 +40,10 @@ src/
     AuthContext.tsx        current user, login, logout
     ProtectedRoute.tsx     redirects to /login; optional role restriction
   components/
-    Layout.tsx             page frame and navigation menu
+    Layout.tsx             page frame, navigation, and theme toggle
+    RequestError.tsx       request errors with guarded retry actions
+    ToastContext.ts        shared success-notification hook
+    ToastProvider.tsx      success notifications that pause while hidden or hovered
   pages/                   Login, Home
   features/                one folder per feature / team member
     f1-availability-reservations/   F1Page.tsx   (R01–R03)

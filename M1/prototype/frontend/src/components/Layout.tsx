@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { ROUTE_ROLES } from '../auth/access';
+import { errorMessage } from '../api/client';
+import RequestError from './RequestError';
 import './layout.css';
 
 const NAV = [
@@ -40,6 +42,10 @@ export default function Layout() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutBusy, setLogoutBusy] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  const [themeError, setThemeError] = useState('');
   const pageName = PAGE_NAMES[location.pathname] ?? 'MakerLoan';
   const initials = user?.fullName.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() ?? 'ML';
 
@@ -48,6 +54,31 @@ export default function Layout() {
     const allowed = ROUTE_ROLES[item.to];
     return !allowed || (!!user && allowed.includes(user.role));
   });
+
+  const signOut = async () => {
+    if (logoutBusy) return;
+    setLogoutBusy(true);
+    setLogoutError('');
+    try {
+      await logout();
+    } catch (error) {
+      setLogoutError(errorMessage(error));
+    } finally {
+      setLogoutBusy(false);
+    }
+  };
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = nextTheme;
+    setTheme(nextTheme);
+    setThemeError('');
+    try {
+      localStorage.setItem('makerloan-theme', nextTheme);
+    } catch {
+      setThemeError('Theme changed for this session, but browser storage is unavailable.');
+    }
+  };
 
   return (
     <div className="app-shell">
@@ -83,17 +114,24 @@ export default function Layout() {
 
       <div className="app-main-column">
         <header className="app-topbar">
-          <button className="mobile-menu-button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+          <button className="mobile-menu-button icon-hit-area" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
             <span /><span /><span />
           </button>
           <div className="topbar-location"><span>Workspace</span><span className="location-divider">/</span><strong>{pageName}</strong></div>
           <div className="topbar-account">
             <div className="account-copy"><strong>{user?.fullName}</strong><span>{user?.role?.replaceAll('_', ' ')}</span></div>
             <span className="account-avatar" aria-hidden="true">{initials}</span>
-            <button className="logout-button" onClick={() => void logout()}>Sign out</button>
+            <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            </button>
+            <button className="logout-button" onClick={() => void signOut()} disabled={logoutBusy}>
+              {logoutBusy ? 'Signing out…' : 'Sign out'}
+            </button>
           </div>
         </header>
 
+        {logoutError && <div className="layout-request-error"><RequestError message={logoutError} onRetry={signOut} retrying={logoutBusy} /></div>}
+        {themeError && <p className="theme-error" role="status">{themeError}</p>}
         <div className="app-content"><Outlet /></div>
         <footer className="app-footer"><span>MakerLoan</span><span>Equipment lending, organized.</span></footer>
       </div>

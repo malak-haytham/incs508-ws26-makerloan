@@ -14,8 +14,8 @@
 .home-eyebrow > span { background: var(--color-blue); border-radius: 50%; height: 6px; width: 6px; }
 .home-hero h1 { font-size: clamp(2.15rem, 4.2vw, 3.2rem); letter-spacing: -0.055em; line-height: 1.03; margin: 18px 0 13px; max-width: 510px; }
 .home-hero p { color: var(--color-blush); font-size: 0.97rem; line-height: 1.6; margin: 0; max-width: 500px; }
-.home-primary-link { align-items: center; background: var(--color-blush); border-radius: 8px; color: var(--color-navy); display: inline-flex; font-size: 0.82rem; font-weight: 750; gap: 16px; margin-top: 22px; padding: 11px 14px; text-decoration: none; transition: background 140ms ease, transform 140ms ease; }
-.home-primary-link:hover { background: #fff; transform: translateY(-1px); }
+.home-primary-link { align-items: center; background: var(--color-blush); border-radius: 8px; color: var(--color-navy); display: inline-flex; font-size: 0.82rem; font-weight: 750; gap: 16px; margin-top: 22px; min-height: 44px; padding: 11px 14px; text-decoration: none; transition: background 140ms cubic-bezier(0.645, 0.045, 0.355, 1); }
+.home-primary-link > span { transition: transform 140ms cubic-bezier(0.645, 0.045, 0.355, 1); }
 
 .home-hero-art { height: 250px; position: absolute; right: 44px; top: 17px; width: 320px; }
 .home-art-ring { border: 1px solid rgb(229 201 215 / 25%); border-radius: 50%; height: 205px; left: 52px; position: absolute; top: 18px; transform: rotate(31deg); width: 205px; }
@@ -34,8 +34,12 @@
 .home-role-pill { background: var(--color-blush); border-radius: 999px; color: var(--color-slate); font-size: 0.68rem; font-weight: 750; padding: 7px 10px; text-transform: capitalize; }
 
 .home-feature-grid { display: grid; gap: 13px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.home-feature-card { background: #fff; border: 1px solid var(--color-line); border-radius: 12px; box-shadow: 0 5px 20px rgb(11 27 50 / 4%); min-height: 192px; padding: 17px; text-decoration: none; transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
-.home-feature-card:hover { border-color: var(--color-mauve); box-shadow: 0 12px 30px rgb(11 27 50 / 10%); transform: translateY(-2px); }
+.home-feature-card { animation: ui-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 12px; box-shadow: 0 5px 20px rgb(11 27 50 / 4%); min-height: 192px; padding: 17px; text-decoration: none; transition: border-color 150ms cubic-bezier(0.645, 0.045, 0.355, 1), box-shadow 150ms cubic-bezier(0.645, 0.045, 0.355, 1); will-change: transform, opacity; }
+.home-feature-card:nth-child(2) { animation-delay: 70ms; }
+.home-feature-card:nth-child(3) { animation-delay: 140ms; }
+.home-feature-card:nth-child(4) { animation-delay: 210ms; }
+.home-feature-card:nth-child(5) { animation-delay: 280ms; }
+.home-feature-icon { transition: transform 150ms cubic-bezier(0.645, 0.045, 0.355, 1); }
 .home-feature-card-top { align-items: center; display: flex; justify-content: space-between; }
 .home-feature-icon { align-items: center; background: var(--color-highlight-soft); border-radius: 9px; color: var(--color-navy); display: inline-flex; font-size: 1.07rem; font-weight: 700; height: 35px; justify-content: center; width: 35px; }
 .home-feature-number { color: var(--color-blue); font-size: 0.67rem; font-weight: 750; letter-spacing: 0.08em; }
@@ -47,6 +51,13 @@
 .home-note-mark { align-items: center; border: 1px solid var(--color-blue); border-radius: 50%; color: var(--color-navy); display: inline-flex; flex: 0 0 19px; font-family: Georgia, serif; font-size: 0.73rem; font-style: italic; height: 19px; justify-content: center; }
 .home-note p { color: var(--color-slate); font-size: 0.75rem; line-height: 1.45; margin: 0; }
 .home-note strong { color: var(--color-slate); }
+
+@media (hover: hover) and (pointer: fine) {
+  .home-primary-link:hover { background: #fff; }
+  .home-primary-link:hover > span { transform: translateX(3px); }
+  .home-feature-card:hover { border-color: var(--color-mauve); box-shadow: 0 12px 30px rgb(11 27 50 / 10%); }
+  .home-feature-card:hover .home-feature-icon { transform: translateY(-2px); }
+}
 
 @media (max-width: 900px) { .home-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home-hero-art { opacity: 0.67; right: -18px; } }
 @media (max-width: 600px) {

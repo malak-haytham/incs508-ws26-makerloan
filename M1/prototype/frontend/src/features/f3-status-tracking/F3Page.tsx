@@ -2,10 +2,11 @@
  * F3 Item Status & Tracking — requirements R07–R09
  * Owner: Member 3
  */
-import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
-import axios from 'axios';
-
-const API_BASE = 'http://localhost:3000/api';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { api, errorMessage } from '../../api/client';
+import RequestError from '../../components/RequestError';
+import { useToast } from '../../components/ToastContext';
+import './f3.css';
 
 interface EquipmentItem {
   _id: string;
@@ -16,153 +17,126 @@ interface EquipmentItem {
 }
 
 export default function F3Page() {
+  const { showToast } = useToast();
   const [equipmentList, setEquipmentList] = useState<EquipmentItem[]>([]);
-  const [selectedId, setSelectedId] = useState<string>('');
+  const [selectedId, setSelectedId] = useState('');
   const [currentItem, setCurrentItem] = useState<EquipmentItem | null>(null);
-  
-  const [newStatus, setNewStatus] = useState<string>('AVAILABLE');
-  const [newLocation, setNewLocation] = useState<string>('');
-  
-  const [message, setMessage] = useState<string>('');
-  const [error, setError] = useState<string>('');
+  const [newStatus, setNewStatus] = useState('AVAILABLE');
+  const [newLocation, setNewLocation] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadingItem, setLoadingItem] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState('');
+  const retryAction = useRef<(() => Promise<void>) | null>(null);
+  const updateInFlight = useRef(false);
 
-  useEffect(() => {
-    // Fetching from the custom route we added
-    axios.get<EquipmentItem[]>(`${API_BASE}/tracking/all`, { withCredentials: true })
-      .then(res => setEquipmentList(res.data))
-      .catch(err => {
-        console.error("Equipment fetch error:", err);
-        setError(`Failed to load equipment list. Status: ${err.response?.status || 'Network Error'}`);
-      });
+  const loadList = useCallback(async () => {
+    setLoading(true);
+    try {
+      setEquipmentList((await api.get<EquipmentItem[]>('/tracking/all')).data);
+      setError('');
+      retryAction.current = null;
+    } catch (requestError) {
+      setError(errorMessage(requestError));
+      retryAction.current = loadList;
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const handleSelectItem = async (e: ChangeEvent<HTMLSelectElement>) => {
-    const id = e.target.value;
+  const loadItem = useCallback(async (id: string) => {
+    setLoadingItem(true);
+    try {
+      const { data } = await api.get<EquipmentItem>(`/tracking/${id}`);
+      setCurrentItem(data);
+      setNewStatus(data.status);
+      setNewLocation(data.location);
+      setError('');
+      retryAction.current = null;
+    } catch (requestError) {
+      setError(errorMessage(requestError));
+      retryAction.current = () => loadItem(id);
+    } finally {
+      setLoadingItem(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadList();
+  }, [loadList]);
+
+  const handleSelectItem = async (id: string) => {
     setSelectedId(id);
-    setMessage('');
+    setCurrentItem(null);
     setError('');
-    
-    if (!id) {
-      setCurrentItem(null);
-      return;
-    }
-
-    try {
-      const res = await axios.get<EquipmentItem>(`${API_BASE}/tracking/${id}`, { withCredentials: true });
-      setCurrentItem(res.data);
-      setNewStatus(res.data.status);
-      setNewLocation(res.data.location);
-    } catch (err) {
-      setError("Failed to fetch item status.");
-    }
+    if (id) await loadItem(id);
   };
 
-  const handleUpdate = async (e: FormEvent) => {
-    e.preventDefault();
-    setMessage('');
+  const handleUpdate = async (event?: FormEvent, request = { id: selectedId, status: newStatus, location: newLocation }) => {
+    event?.preventDefault();
+    if (!request.id || updateInFlight.current) return;
+    updateInFlight.current = true;
+    setUpdating(true);
     setError('');
-
     try {
-      const res = await axios.patch<EquipmentItem>(
-        `${API_BASE}/tracking/${selectedId}`,
-        { status: newStatus, location: newLocation },
-        { withCredentials: true }
-      );
-      setMessage('Status updated successfully!');
-      setCurrentItem(res.data); 
-      
-      // Refresh the list
-      const listRes = await axios.get<EquipmentItem[]>(`${API_BASE}/tracking/all`, { withCredentials: true });
-      setEquipmentList(listRes.data);
-
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to update status. Check your role.");
+      const { data } = await api.patch<EquipmentItem>(`/tracking/${request.id}`, {
+        status: request.status,
+        location: request.location,
+      });
+      setCurrentItem(data);
+      showToast('Item status updated.');
+      await loadList();
+    } catch (requestError) {
+      setError(errorMessage(requestError));
+      retryAction.current = () => handleUpdate(undefined, request);
+    } finally {
+      updateInFlight.current = false;
+      setUpdating(false);
     }
-  };
-
-  // --- STYLING OBJECTS USING YOUR PALETTE ---
-  const styles = {
-    container: { backgroundColor: '#E5C9D7', minHeight: '100vh', padding: '40px', fontFamily: 'sans-serif' },
-    card: { backgroundColor: '#FFFFFF', padding: '30px', borderRadius: '15px', maxWidth: '600px', margin: '0 auto', boxShadow: '0 4px 15px rgba(11, 27, 50, 0.1)' },
-    title: { color: '#0D1E4C', marginBottom: '10px' },
-    text: { color: '#26415E', marginBottom: '20px' },
-    label: { display: 'block', color: '#0B1B32', fontWeight: 'bold', marginBottom: '8px' },
-    select: { width: '100%', padding: '10px', borderRadius: '8px', border: '2px solid #83A6CE', backgroundColor: '#FFFFFF', color: '#0B1B32', marginBottom: '20px' },
-    infoBox: { backgroundColor: '#E5C9D7', padding: '20px', borderRadius: '10px', marginBottom: '20px', borderLeft: '5px solid #C48CB3' },
-    infoTitle: { color: '#0D1E4C', marginTop: 0 },
-    infoText: { color: '#26415E', margin: '5px 0' },
-    statusBadge: { backgroundColor: '#C48CB3', color: '#FFFFFF', padding: '3px 8px', borderRadius: '5px', fontWeight: 'bold' },
-    input: { width: '100%', padding: '10px', borderRadius: '8px', border: '2px solid #83A6CE', marginBottom: '20px', boxSizing: 'border-box' as const },
-    button: { backgroundColor: '#0D1E4C', color: '#FFFFFF', padding: '12px 20px', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', width: '100%' },
-    successMsg: { color: '#0D1E4C', backgroundColor: '#83A6CE', padding: '10px', borderRadius: '5px', marginTop: '15px' },
-    errorMsg: { color: '#FFFFFF', backgroundColor: '#C41E3A', padding: '10px', borderRadius: '5px', marginTop: '15px' }
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
-        <h2 style={styles.title}>F3: Item Status & Tracking</h2>
-        <p style={styles.text}>View and update the physical location and status of equipment.</p>
+    <main className="f3-page">
+      <section className="f3-card">
+        <p className="f3-eyebrow">F3 · R07–R09</p>
+        <h1>Item status &amp; tracking</h1>
+        <p className="f3-lead">View and update the physical location and status of equipment.</p>
 
-        <div>
-          <label style={styles.label}>Select Equipment:</label>
-          <select style={styles.select} value={selectedId} onChange={handleSelectItem}>
-            <option value="">-- Choose an item --</option>
-            {equipmentList.map((item) => (
-              <option key={item._id} value={item._id}>
-                {item.name} ({item.category})
-              </option>
-            ))}
-          </select>
-        </div>
+        {error && <RequestError message={error} onRetry={() => retryAction.current?.()} retrying={loading || loadingItem || updating} />}
 
+        <label className="f3-label" htmlFor="tracking-item">Select equipment</label>
+        <select id="tracking-item" className="f3-control" value={selectedId} onChange={(event) => void handleSelectItem(event.target.value)} disabled={loading || loadingItem}>
+          <option value="">{loading ? 'Loading equipment…' : 'Choose an item'}</option>
+          {equipmentList.map((item) => <option key={item._id} value={item._id}>{item.name} ({item.category})</option>)}
+        </select>
+
+        {loadingItem && <p className="f3-muted" role="status">Loading item details…</p>}
         {currentItem && (
-          <div style={styles.infoBox} data-req="R07">
-            <h3 style={styles.infoTitle}>{currentItem.name}</h3>
-            <p style={styles.infoText}>
-              <strong>Current Status:</strong> <span style={styles.statusBadge}>{currentItem.status}</span>
-            </p>
-            <p style={styles.infoText}>
-              <strong>Current Location:</strong> {currentItem.location}
-            </p>
-          </div>
-        )}
+          <>
+            <div className="f3-info" data-req="R07">
+              <h2>{currentItem.name}</h2>
+              <p><strong>Current status:</strong> <span className="f3-badge">{currentItem.status}</span></p>
+              <p><strong>Current location:</strong> {currentItem.location}</p>
+            </div>
 
-        {currentItem && (
-          <form onSubmit={handleUpdate}>
-            <h3 style={{ color: '#0D1E4C' }}>Update Item</h3>
-            
-            <div>
-              <label style={styles.label}>New Status:</label>
-              <select style={styles.select} value={newStatus} onChange={(e) => setNewStatus(e.target.value)} data-req="R08">
+            <form className="f3-form" onSubmit={handleUpdate}>
+              <h2>Update item</h2>
+              <label className="f3-label" htmlFor="tracking-status">New status</label>
+              <select id="tracking-status" className="f3-control" value={newStatus} onChange={(event) => setNewStatus(event.target.value)} data-req="R08" disabled={updating}>
                 <option value="AVAILABLE">AVAILABLE</option>
                 <option value="RESERVED">RESERVED</option>
                 <option value="ON_LOAN">ON_LOAN</option>
                 <option value="RETIRED">RETIRED</option>
               </select>
-            </div>
-
-            <div>
-              <label style={styles.label}>New Location:</label>
-              <input 
-                type="text" 
-                style={styles.input}
-                value={newLocation} 
-                onChange={(e) => setNewLocation(e.target.value)} 
-                required
-                data-req="R08"
-              />
-            </div>
-
-            <button type="submit" style={styles.button} data-req="R08 R09">
-              Update Status
-            </button>
-          </form>
+              <label className="f3-label" htmlFor="tracking-location">New location</label>
+              <input id="tracking-location" className="f3-control" type="text" value={newLocation} onChange={(event) => setNewLocation(event.target.value)} required data-req="R08" disabled={updating} />
+              <button className="f3-submit" type="submit" data-req="R08 R09" disabled={updating}>
+                {updating ? 'Updating…' : 'Update status'}
+              </button>
+            </form>
+          </>
         )}
-
-        {message && <p style={styles.successMsg}>{message}</p>}
-        {error && <p style={styles.errorMsg}>{error}</p>}
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

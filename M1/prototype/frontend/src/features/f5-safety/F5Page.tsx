@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { api, errorMessage } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
 import { BriefingHistoryPanel } from './BriefingHistoryPanel';
 import { BriefingRecordPanel } from './BriefingRecordPanel';
+import RequestError from '../../components/RequestError';
+import { useToast } from '../../components/ToastContext';
 import './f5-safety.css';
 import type { Borrower, Briefing } from './types';
 
@@ -10,6 +12,7 @@ const staffRoles = ['DESK_ASSISTANT', 'MANAGER', 'SAFETY_OFFICER'];
 
 export default function F5Page() {
   const { user } = useAuth();
+  const { showToast } = useToast();
   const canRecord = staffRoles.includes(user?.role ?? '');
   const [borrowers, setBorrowers] = useState<Borrower[]>([]);
   const [briefings, setBriefings] = useState<Briefing[]>([]);
@@ -17,12 +20,13 @@ export default function F5Page() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const retryAction = useRef<(() => Promise<void>) | null>(null);
+  const recordInFlight = useRef(false);
 
   const refresh = useCallback(async () => {
     if (!canRecord) { setLoading(false); return; }
-    setError('');
+    setLoading(true);
     try {
       const [borrowerResult, briefingResult] = await Promise.all([
         api.get<Borrower[]>('/safety/borrowers'),
@@ -31,8 +35,11 @@ export default function F5Page() {
       setBorrowers(borrowerResult.data);
       setBriefings(briefingResult.data);
       setBorrowerId((current) => borrowerResult.data.some((b) => b._id === current) ? current : borrowerResult.data[0]?._id ?? '');
+      setError('');
+      retryAction.current = null;
     } catch (e) {
       setError(errorMessage(e));
+      retryAction.current = refresh;
     } finally {
       setLoading(false);
     }
@@ -47,19 +54,24 @@ export default function F5Page() {
   }, [borrowers, search]);
   const certifiedCount = borrowers.filter((borrower) => borrower.safetyCertified).length;
 
-  const record = async (event: FormEvent) => {
-    event.preventDefault();
+  const record = async (event?: FormEvent, targetBorrowerId = borrowerId) => {
+    event?.preventDefault();
+    if (recordInFlight.current) return;
+    recordInFlight.current = true;
     setError('');
-    setMessage('');
     setBusy(true);
     try {
-      await api.post('/safety/briefings', { borrowerId });
-      setMessage(`Briefing recorded for ${selected?.fullName ?? 'borrower'}.`);
+      await api.post('/safety/briefings', { borrowerId: targetBorrowerId });
+      const borrowerName = borrowers.find((borrower) => borrower._id === targetBorrowerId)?.fullName ?? 'borrower';
+      showToast(`Briefing recorded for ${borrowerName}.`);
+      retryAction.current = null;
       await refresh();
     } catch (e) {
       setError(errorMessage(e));
+      retryAction.current = () => record(undefined, targetBorrowerId);
     } finally {
       setBusy(false);
+      recordInFlight.current = false;
     }
   };
 
@@ -86,8 +98,7 @@ export default function F5Page() {
         <article className="safety-stat"><span>Briefings recorded</span><strong>{loading ? '—' : briefings.length}</strong></article>
       </section>
 
-      {error && <div className="safety-error" role="alert"><span>{error}</span><button type="button" onClick={() => void refresh()}>Try again</button></div>}
-      {message && <div className="safety-success" role="status">{message}</div>}
+      {error && <RequestError message={error} onRetry={() => retryAction.current?.()} retrying={loading || busy} />}
       {loading ? <div className="safety-empty" aria-live="polite">Loading safety records…</div> : (
         <section className="safety-workspace">
           <BriefingRecordPanel

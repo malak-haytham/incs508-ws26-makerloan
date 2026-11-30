@@ -3,9 +3,11 @@
  * Owner: Member 4 (Mohamed Amro)
  * Loan desk view of overdue loans and the reminder sent for each one.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
+import RequestError from '../../components/RequestError';
+import { useToast } from '../../components/ToastContext';
 import '../../components/feature-pages.css';
 import './f4.css';
 
@@ -34,18 +36,20 @@ const minutes = (ms: number | null) => (ms === null ? '—' : `${(ms / 60000).to
 
 export default function F4Page() {
   const { user } = useAuth();
+  const { showToast } = useToast();
   const isStaff = !!user && STAFF_ROLES.includes(user.role);
 
   const [loans, setLoans] = useState<OverdueLoan[]>([]);
   const [stats, setStats] = useState<Timeliness | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [runError, setRunError] = useState('');
   const [running, setRunning] = useState(false);
-  const [lastRun, setLastRun] = useState<RunResult | null>(null);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const runInFlight = useRef(false);
 
   const load = useCallback(async () => {
-    setError('');
+    setLoading(true);
     try {
       const [l, t] = await Promise.all([
         api.get<OverdueLoan[]>('/overdue'),
@@ -54,8 +58,9 @@ export default function F4Page() {
       setLoans(l.data);
       setStats(t.data);
       setUpdatedAt(new Date());
+      setLoadError('');
     } catch (err) {
-      setError(errorMessage(err));
+      setLoadError(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -70,16 +75,19 @@ export default function F4Page() {
   }, [isStaff, load]);
 
   async function runNow() {
+    if (runInFlight.current) return;
+    runInFlight.current = true;
     setRunning(true);
-    setError('');
     try {
       const r = await api.post<RunResult>('/overdue/run');
-      setLastRun(r.data);
+      setRunError('');
+      showToast(`Check finished: ${r.data.flagged} loan(s) flagged as Overdue, ${r.data.reminded} reminder(s) sent.`);
       await load();
     } catch (err) {
-      setError(errorMessage(err));
+      setRunError(errorMessage(err));
     } finally {
       setRunning(false);
+      runInFlight.current = false;
     }
   }
 
@@ -113,23 +121,15 @@ export default function F4Page() {
         <>
           <div className="f4-toolbar">
             <button className="f4-btn" onClick={() => void runNow()} disabled={running} data-req="R10">
-              {running ? 'Running…' : 'Run overdue check now'}
+              {running ? 'Checking…' : 'Run overdue check now'}
             </button>
             <span className="f4-muted">
               Runs automatically every minute. {updatedAt && <>Last refreshed {updatedAt.toLocaleTimeString()}.</>}
             </span>
           </div>
 
-          {lastRun && (
-            <div className="f4-msg success" role="status">
-              Check finished: {lastRun.flagged} loan(s) flagged as Overdue, {lastRun.reminded} reminder(s) sent.
-            </div>
-          )}
-          {error && (
-            <div className="f4-msg error" role="alert">
-              {error} <button className="f4-btn secondary" onClick={() => void load()}>Retry</button>
-            </div>
-          )}
+          {loadError && <RequestError message={loadError} onRetry={load} retrying={loading} />}
+          {runError && <RequestError message={runError} onRetry={runNow} retrying={running} />}
 
           <div className="f4-stats">
             <div className="f4-stat" data-req="R10">

@@ -17,9 +17,11 @@ cd backend
 cp .env.example .env     # Windows cmd: copy .env.example .env
 # paste MONGO_URI into .env and set the two JWT secrets
 npm ci                   # installs exactly the versions in package-lock.json
-npm run seed             # demo users + equipment; only for a NEW database (the shared one is already seeded)
+npm run seed             # synthetic users, catalog, safety, reservation and loan fixtures; local demo database only
 npm run start:dev        # API: http://localhost:3000/api  Swagger: http://localhost:3000/api/docs
 ```
+
+The seed is additive and repeatable: it does not clear collections. It creates fictional demo users, varied equipment (including in-house, safety-required, and retired items), safety briefings, current/future reservations, and active/returned loan examples. Do not run it against the shared database.
 
 **2. Frontend** (in a second terminal; see [`frontend/README.md`](frontend/README.md))
 ```bash

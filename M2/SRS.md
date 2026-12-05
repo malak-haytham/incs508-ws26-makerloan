@@ -294,21 +294,33 @@ The system makes sure safety-relevant equipment (power tools, for example) only 
 
 #### 4.5.3 Functional Requirements
 
-| ID | Type | Requirement |
-|----|------|-------------|
-| R13 | Functional | When an authorized staff member records a completed safety briefing, the system shall save the borrower, the recording staff member, and the completion date and time, and shall mark the borrower as safety-certified. |
-| R14 | Functional | When equipment requires a safety briefing, the system shall reject check-out if the borrower is not safety-certified. |
-| R15 | Non-functional (access control) | The system shall allow only desk assistants, managers, or safety officers to record briefings or view briefing records and borrower certification status; other roles shall receive an authorization error (HTTP 403). |
+R13 (FR, F5): When an authorized staff member records a completed safety briefing, the system shall save the borrower, the recording staff member, and the completion date and time, and shall mark the borrower as safety-certified.
+
+[modified] R14 (FR, F5): When an equipment item's catalog record indicates that a safety briefing is required, the system shall reject check-out if the borrower is not safety-certified.
+
+R15 (NFR, F5): The system shall allow only desk assistants, managers, or safety officers to record briefings or view briefing records and borrower certification status; other roles shall receive an authorization error (HTTP 403).
 
 **Classification and source (case description)**
 
 | ID | Class | Where it comes from in the case | Business goal |
 |----|-------|---------------------------------|---------------|
 | R13 | FR | Feature: system records safety briefings for users | BG4 |
-| R14 | FR | Feature: safety-relevant equipment (for example power tools) can only be loaned to users who have a valid safety briefing recorded | BG4 |
+| R14 | FR | Feature: safety-relevant equipment can only be loaned to users with a valid safety briefing; the F6 catalog flag identifies equipment that requires one | BG4 |
 | R15 | NFR (security, access control) | BG4: make sure safety-relevant equipment is only used by people who are allowed to use it. The case does not name the roles; the three roles are the team's choice | BG4 |
 
 None of the three F5 requirements is a constraint (C). R14 belongs to F5, but it is enforced when the desk checks an item out in F2 (R04), so it isn't repeated as an F2 requirement.
+
+### 4.6 F6: Equipment Catalog Management
+
+#### 4.6.3 Functional Requirements
+
+[new] R20 (NFR, F6): The system shall reflect each successful catalog addition, edit, or retirement in availability search results within 5 seconds after the catalog change is saved.
+
+**Classification and source (case description)**
+
+| ID | Class | Where it comes from in the case | Business goal |
+|----|-------|---------------------------------|---------------|
+| R20 | NFR (timeliness) | BG1 requires staff to know where each item is; the 5-second threshold is the team's own target and must be confirmed with the client | BG1 |
 
 ## 5. Other Nonfunctional Requirements
 
@@ -318,7 +330,7 @@ Performance targets are stated next to their features: R03 (F1, search time, 2 s
 
 ### 5.2 Safety Requirements
 
-Safety-relevant equipment (power tools, for example) may only be loaned to people with a valid safety briefing recorded (BG4, BR-02). F5 records the briefings and F2 refuses check-out without one. What counts as a valid briefing, and whether it expires, still has to be confirmed with the Safety Officer, Ms. Grace Okafor (TBD-ALL-4). Until then the prototype treats a recorded briefing as valid with no expiry date. The case gives no expiry, so we haven't made one up.
+Equipment whose catalog record marks it as requiring a safety briefing may only be loaned to people with a valid safety briefing recorded (BG4, BR-02). F5 records the briefings and F2 refuses check-out without one. What counts as a valid briefing, and whether it expires, still has to be confirmed with the Safety Officer, Ms. Grace Okafor (TBD-ALL-4). Until then the prototype treats a recorded briefing as valid with no expiry date. The case gives no expiry, so we haven't made one up.
 
 ### 5.3 Security Requirements
 
@@ -345,7 +357,7 @@ We state no other quality attributes. The case gives no figures for usability, a
 
 Retired items are not shown.
 
-**BR-02 Safety briefing.** Equipment marked as safety-relevant may only be checked out to a borrower who has a valid safety briefing recorded (BG4). *Source: project description.*
+**BR-02 Safety briefing.** Equipment whose catalog record indicates that a safety briefing is required may only be checked out to a borrower who has a valid safety briefing recorded (BG4). *Source: project description.*
 
 **BR-03 In-house items.** Items marked for in-house use stay in the makerspace and are not checked out; take-home items may leave the makerspace. *Source: project description (catalogue shows in-house or take-home).*
 
@@ -357,7 +369,7 @@ Retired items are not shown.
 | Reserve an item (R02) | yes | no | no | no |
 | Check out and check in (F2) | no | yes | yes | no |
 | View and update item status and location (F3) | no | yes | yes | no |
-| View overdue loans (F4) | no | yes | yes | no |
+| Manage the equipment catalog (F6, R16–R19) | no | yes | yes | no |
 | View safety briefings and certification status (F5, R15) | no | yes | yes | yes |
 | Record a safety briefing (F5, R13, R15) | no | yes | yes | yes |
 

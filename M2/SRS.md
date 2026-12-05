@@ -211,7 +211,7 @@ Loan desk assistants process the loans. They hand equipment to a borrower with a
 |----|------|-------------|
 | R04 | Functional | The system shall allow authorized loan desk staff to check out an item to a borrower, recording the borrower, the item, the due date, the item's condition at hand-out, and who issued the loan and when. |
 | R05 | Functional | The system shall allow authorized loan desk staff to check in a borrowed item, recording its condition on return (good, damaged or missing parts, with an optional note), closing the loan and making the item available again. |
-| R06 | Functional | The system shall show authorized loan desk staff the items that are currently on loan, with the item, the borrower, the due date and the status of each loan (Active or Overdue). |
+| R06 | Functional | The system shall show authorized loan desk staff the items that are currently on loan, with the item, the borrower and the due date. |
 
 **Classification and source (case description)**
 

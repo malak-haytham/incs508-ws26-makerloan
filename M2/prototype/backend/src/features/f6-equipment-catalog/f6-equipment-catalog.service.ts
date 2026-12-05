@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { isValidObjectId, Model } from 'mongoose';
 import { CreateItemDto } from './dto/create-item.dto';
+import { UpdateItemDto } from './dto/update-item.dto';
 import { Equipment } from '../../equipment/schemas/equipment.schema';
 
 @Injectable()
@@ -23,5 +24,15 @@ export class F6EquipmentCatalogService {
       requiresSafetyBriefing: dto.requiresSafetyBriefing,
       lastModifiedBy: userId,
     });
+  }
+
+    // R17 (Renad): edit an existing item's category, take-home flag and safety flag
+  async updateItem(id: string, dto: UpdateItemDto, userId: string) {
+    if (!isValidObjectId(id)) throw new BadRequestException('Invalid item id');
+    const updated = await this.equipmentModel
+      .findByIdAndUpdate(id, { ...dto, lastModifiedBy: userId }, { new: true })
+      .exec();
+    if (!updated) throw new NotFoundException('Item not found');
+    return updated;
   }
 }

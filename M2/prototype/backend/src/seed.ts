@@ -7,10 +7,12 @@ import { NestFactory } from '@nestjs/core';
 import { getModelToken } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { Model, Types } from 'mongoose';
+import { AuditLog, AuditLogDocument } from './audit/schemas/audit-log.schema';
 import { AppModule } from './app.module';
 import { Role } from './common/enums/role.enum';
 import { Equipment, EquipmentCondition, EquipmentDocument, EquipmentStatus } from './equipment/schemas/equipment.schema';
 import { Loan, LoanDocument, LoanStatus } from './loans/schemas/loan.schema';
+import { Notification, NotificationDocument } from './notifications/schemas/notification.schema';
 import { Reservation, ReservationDocument, ReservationStatus } from './reservations/schemas/reservation.schema';
 import { SafetyBriefing, SafetyBriefingDocument } from './safety/schemas/safety-briefing.schema';
 import { UserDocument } from './users/schemas/user.schema';
@@ -36,6 +38,8 @@ async function run() {
     const loans = app.get<Model<LoanDocument>>(getModelToken(Loan.name));
     const reservations = app.get<Model<ReservationDocument>>(getModelToken(Reservation.name));
     const briefings = app.get<Model<SafetyBriefingDocument>>(getModelToken(SafetyBriefing.name));
+    const auditLogs = app.get<Model<AuditLogDocument>>(getModelToken(AuditLog.name));
+    const notifications = app.get<Model<NotificationDocument>>(getModelToken(Notification.name));
     const passwordHash = await bcrypt.hash('Password123', 10);
 
     const seedUsers: [string, string, Role, boolean][] = [
@@ -240,15 +244,185 @@ async function run() {
       }
     }
 
+    const auditFixtures: {
+      key: string;
+      action: string;
+      actorId: string;
+      entityType: string;
+      entityId: string;
+      metadata: Record<string, string | number>;
+      occurredAt: Date;
+    }[] = [
+      {
+        key: 'checkout-active-laptop',
+        action: 'CHECK_OUT',
+        actorId: String(desk._id),
+        entityType: 'Loan',
+        entityId: activeLoan.id,
+        metadata: {
+          equipmentId: String(activeEquipment._id),
+          borrowerId: String(student._id),
+          dueDate: activeLoan.dueDate.toISOString(),
+        },
+        occurredAt: activeLoan.checkedOutAt,
+      },
+    ];
+
+    for (const fixture of returnedLoans) {
+      const loan = await loans.findById(fixtureId(fixture.key)).exec();
+      if (!loan) throw new Error(`Required demo loan is missing: ${fixture.key}`);
+
+      auditFixtures.push(
+        {
+          key: `checkout-${fixture.key}`,
+          action: 'CHECK_OUT',
+          actorId: String(loan.issuedBy),
+          entityType: 'Loan',
+          entityId: loan.id,
+          metadata: {
+            equipmentId: String(loan.equipment),
+            borrowerId: String(loan.borrower),
+            dueDate: loan.dueDate.toISOString(),
+          },
+          occurredAt: loan.checkedOutAt,
+        },
+        {
+          key: `checkin-${fixture.key}`,
+          action: 'CHECK_IN',
+          actorId: String(loan.receivedBy),
+          entityType: 'Loan',
+          entityId: loan.id,
+          metadata: { equipmentId: String(loan.equipment), condition: String(loan.conditionIn) },
+          occurredAt: loan.returnedAt ?? daysAgo(fixture.returnedDaysAgo),
+        },
+      );
+
+      const borrower = fixture.borrower;
+      const item = fixture.equipment;
+      const flaggedAt = new Date(loan.dueDate.getTime() + 60_000);
+      const remindedAt = new Date(flaggedAt.getTime() + 2 * 60_000);
+      const subject = `MakerLoan: "${item.name}" is overdue`;
+      const message = `Hello ${borrower.fullName}, the item "${item.name}" was due on ${loan.dueDate.toISOString()}. Please return it to the makerspace loan desk.`;
+
+      auditFixtures.push(
+        {
+          key: `overdue-flag-${fixture.key}`,
+          action: 'OVERDUE_FLAGGED',
+          actorId: 'system',
+          entityType: 'Loan',
+          entityId: loan.id,
+          metadata: { dueDate: loan.dueDate.toISOString(), requirement: 'R10' },
+          occurredAt: flaggedAt,
+        },
+        {
+          key: `overdue-reminder-${fixture.key}`,
+          action: 'OVERDUE_REMINDER_SENT',
+          actorId: 'system',
+          entityType: 'Loan',
+          entityId: loan.id,
+          metadata: {
+            channel: 'email',
+            to: borrower.email,
+            flaggedAt: flaggedAt.toISOString(),
+            sentAt: remindedAt.toISOString(),
+            delayMs: remindedAt.getTime() - flaggedAt.getTime(),
+            requirement: 'R11,R12',
+          },
+          occurredAt: remindedAt,
+        },
+      );
+
+      await notifications.updateOne(
+        { _id: fixtureId(`notification:overdue-reminder:${fixture.key}`) },
+        {
+          $setOnInsert: {
+            userId: String(borrower._id),
+            type: 'OVERDUE_REMINDER',
+            message,
+            read: false,
+            metadata: {
+              channel: 'email',
+              to: borrower.email,
+              subject,
+              loanId: loan.id,
+            },
+            createdAt: remindedAt,
+          },
+        },
+        { upsert: true },
+      ).exec();
+    }
+
+    for (const fixture of [
+      { key: 'certified', borrower: certifiedBorrower },
+      { key: 'lecturer', borrower: lecturer },
+    ]) {
+      const briefing = await briefings.findOne({ user: fixture.borrower._id }).exec();
+      if (!briefing) throw new Error(`Required demo briefing is missing: ${fixture.key}`);
+      auditFixtures.push({
+        key: `safety-briefing-${fixture.key}`,
+        action: 'SAFETY_BRIEFING_RECORDED',
+        actorId: String(briefing.recordedBy),
+        entityType: 'SafetyBriefing',
+        entityId: briefing.id,
+        metadata: {
+          borrowerId: String(fixture.borrower._id),
+          briefedAt: briefing.briefedAt.toISOString(),
+        },
+        occurredAt: briefing.briefedAt,
+      });
+    }
+
+    const drill = getItem('Cordless Drill');
+    const safetyFailureNotificationId = fixtureId('notification:safety-briefing-failed:student');
+    await notifications.updateOne(
+      { _id: safetyFailureNotificationId },
+      {
+        $setOnInsert: {
+          userId: String(student._id),
+          type: 'SAFETY_BRIEFING_FAILED',
+          message: `Check-out of "${drill.name}" was blocked: no safety briefing recorded.`,
+          read: false,
+          metadata: { equipmentId: String(drill._id) },
+        },
+      },
+      { upsert: true },
+    ).exec();
+
+    for (const fixture of auditFixtures) {
+      await auditLogs.updateOne(
+        { _id: fixtureId(`audit:${fixture.key}`) },
+        {
+          $setOnInsert: {
+            action: fixture.action,
+            actorId: fixture.actorId,
+            entityType: fixture.entityType,
+            entityId: fixture.entityId,
+            metadata: fixture.metadata,
+            createdAt: fixture.occurredAt,
+          },
+        },
+        { upsert: true },
+      ).exec();
+    }
+
     const counts = await Promise.all([
-      users.findByEmailWithSecrets('student@giu-uni.de'),
+      auditLogs.countDocuments({ _id: { $in: auditFixtures.map((fixture) => fixtureId(`audit:${fixture.key}`)) } }),
       equipment.countDocuments(),
       reservations.countDocuments(),
       loans.countDocuments(),
       briefings.countDocuments(),
+      notifications.countDocuments({
+        _id: {
+          $in: [
+            safetyFailureNotificationId,
+            ...returnedLoans.map((fixture) => fixtureId(`notification:overdue-reminder:${fixture.key}`)),
+          ],
+        },
+      }),
     ]);
     console.log(
-      `Seed complete: demo users verified; ${counts[1]} equipment items, ${counts[2]} reservations, ${counts[3]} loans, and ${counts[4]} safety briefings.`,
+      `Seed complete: demo users verified; ${counts[1]} equipment items, ${counts[2]} reservations, ${counts[3]} loans, ${counts[4]} safety briefings, ${counts[0]} audit events, and ${counts[5]} notifications.`,
     );
   } finally {
     await app.close();

@@ -11,10 +11,10 @@ NestJS + TypeScript + Mongoose (MongoDB). Authentication uses Passport-JWT with 
 cp .env.example .env     # Windows cmd: copy .env.example .env
 # edit .env (see below)
 npm install
-npm run seed             # synthetic demo users, catalog, safety, reservation and loan fixtures
+npm run seed             # synthetic demo users, catalog, loans, audit events and notifications
 npm run start:dev
 ```
-The seed is additive and repeatable, and is intended for a local development database only. It does not clear collections; do not run it against the shared database.
+The seed is additive and repeatable, and is intended for a local development database only. It creates fictional users, equipment, safety briefings, reservations, loan lifecycle records, corresponding audit events, and example safety/overdue notifications. It does not clear collections; do not run it against the shared database.
 - API base: `http://localhost:3000/api`
 - Swagger UI: `http://localhost:3000/api/docs`
 - Health check: `GET /api/health`

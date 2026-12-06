@@ -1,12 +1,12 @@
 # Software Requirements Specification for MakerLoan
 
-Version 1.0
+Version 2.0
 
 Prepared by: Malak Haytham, Arwa Ismail, Marwan Abdelaal, Renad Hesham, Mohamed Amro
 
 German International University, Winter 2026
 
-Date: 2026-11-30
+Date: 2026-12-06
 
 ## Revision History
 
@@ -18,19 +18,19 @@ Date: 2026-11-30
 | Mohamed Amro | 2026-11-29 | Added F4 (overdue handling): R10–R12 with classification and case source | 0.4 |
 | Marwan Abdelaal | 2026-11-29 | Added F5 (safety verification): R13–R15 | 0.5 |
 | Malak Haytham | 2026-11-30 | Integrated all features; completed sections 1–3, 5 and 6, the classification tables, the traceability table and the appendices | 1.0 |
-
+| Malak Haytham | 2026-12-06 | Milestone 2: deleted F4 (overdue handling, R10–R12); added F6 (equipment catalog management, R16–R20); updated sections 1, 2, 3 and 5, section 4.6 and Appendices A to D | 2.0 |
 ## 1. Introduction
 
 ### 1.1 Purpose
 
-This document says what **MakerLoan** has to do. MakerLoan is a web system for managing equipment loans in a university makerspace. It has five features (F1–F5) and 15 requirements (R01–R15). This is version 1.0, written for Milestone 1 of INCS508 Requirements Engineering.
+This document says what **MakerLoan** has to do. MakerLoan is a web system for managing equipment loans in a university makerspace. It has five features (F1, F2, F3, F5 and F6) and 17 active requirements (R01–R09, R13–R15 and R16–R20). Feature F4 (overdue handling) and its requirements R10–R12 were deleted in this version. This is version 2.0, written for Milestone 2 of INCS508 Requirements Engineering.
 
 ### 1.2 Document Conventions
 
-- Requirements are numbered **R01–R15** and written with "shall". Each is typed as **Functional (FR)**, **Non-functional (NFR)** or **Constraint (C)**.
+- Requirements are numbered **R01–R20** and written with "shall". Each is typed as **Functional (FR)**, **Non-functional (NFR)** or **Constraint (C)**. Requirement numbers are never reused or renumbered: R10–R12 were deleted in version 2.0 and their numbers stay unused.
+- Requirements changed in version 2.0 are marked at the start of their line with **[new]**, **[modified]** or **[deleted]**. Requirements without a tag are unchanged from version 1.0.
 - Business rules are **BR-xx**, assumptions are **A-xx** and open points are **TBD-xx**. Appendix C collects the open points.
-- F1 has R01–R03, F2 has R04–R06, F3 has R07–R09, F4 has R10–R12 and F5 has R13–R15.
-- Every feature has a priority (High, Medium or Low) in its section 4 description.
+- F1 has R01–R03, F2 has R04–R06, F3 has R07–R09, F5 has R13–R15 and F6 has R16–R20. F4 (R10–R12) was deleted in version 2.0.
 
 ### 1.3 Intended Audience and Reading Suggestions
 
@@ -47,7 +47,7 @@ Section 2 describes the product in general and section 3 the interfaces. Section
 
 ### 1.4 Product Scope
 
-Today the makerspace runs on paper slips and shared spreadsheets. Items get lost, reservations clash, and it's hard to tell where a piece of equipment is. MakerLoan replaces both with one web system: the equipment catalogue, reservations, check-out and check-in, status tracking, overdue handling and safety checks.
+Today the makerspace runs on paper slips and shared spreadsheets. Items get lost, reservations clash, and it's hard to tell where a piece of equipment is. MakerLoan replaces both with one web system: the equipment catalogue and its upkeep, reservations, check-out and check-in, status tracking and safety checks.
 
 The system supports four business goals:
 
@@ -56,7 +56,9 @@ The system supports four business goals:
 - **BG3:** Reduce overdue and lost equipment.
 - **BG4:** Make sure safety-relevant equipment is only used by people who are allowed to use it.
 
-**In scope:** equipment catalogue, availability, reservations, desk check-out and check-in, status and location tracking, overdue handling, safety compliance checks.
+Note: BG3 is no longer supported by a feature in version 2.0, because F4 (overdue handling) was deleted.
+
+**In scope:** equipment catalogue, catalogue management (adding, editing and retiring items), availability, reservations, desk check-out and check-in, status and location tracking, safety compliance checks.
 
 **Out of scope:** purchasing new equipment, booking rooms or machines that never leave the makerspace, deep repair management.
 
@@ -78,19 +80,20 @@ MakerLoan is a new system that replaces the paper slips and shared spreadsheets.
 - **F1 Availability search and reservations:** borrowers search the catalogue, see whether an item is Available, Reserved or Checked Out, and reserve it for a future day.
 - **F2 Desk check-out and check-in:** loan desk assistants hand out and take back equipment and record its condition.
 - **F3 Item status and location tracking:** loan desk staff can see where an item is, what state it is in and who has it.
-- **F4 Overdue handling:** the system flags loans that are past their due date and reminds the borrower.
+- **F4 Overdue handling:** deleted in version 2.0 (R10–R12 are marked deleted in section 4.4).
 - **F5 Safety verification:** safety briefings are recorded, and safety-relevant equipment is only checked out to borrowers who are safety-certified.
+- **F6 Equipment catalog management:** desk assistants and the manager add, edit and retire items so that the catalogue stays accurate.
 
 ### 2.3 User Classes and Characteristics
 
 | User class | Description | What they use |
 |---|---|---|
 | Borrowers (students, staff including lecturers) | Request and use equipment, usually occasional users | F1 |
-| Loan desk assistants | Hand out and take back equipment, frequent users at the desk | F2, F3, F4, F5 (view) |
-| Makerspace Manager | Oversees the makerspace | F2, F3, F4, F5 (view) |
+| Loan desk assistants | Hand out and take back equipment, frequent users at the desk | F2, F3, F5 (view), F6 |
+| Makerspace Manager | Oversees the makerspace | F2, F3, F5 (view), F6 |
 | Safety Officer | Records safety briefings and checks compliance | F5 |
 
-Everyone logs in with a university account, and section 5.5 shows what each class may do. Borrowers come in now and then and need a simple search and reservation page. Loan desk assistants are students who use the system all day, often with a queue waiting, so check-out and check-in must take few steps. The manager and the safety officer use it occasionally to review and to record briefings. This is the team's own picture of the users (assumption A-03).
+Everyone logs in with a university account, and section 5.5 shows what each class may do. Borrowers come in now and then and need a simple search and reservation page. Loan desk assistants are students who use the system all day, often with a queue waiting, so check-out and check-in must take few steps. The manager and the safety officer use it occasionally to review and to record briefings. Desk assistants and the manager also keep the equipment catalogue up to date (F6). This is the team's own picture of the users (assumption A-03).
 
 ### 2.4 Operating Environment
 
@@ -107,16 +110,16 @@ These limits apply to the whole system:
 - The backend does all validation and permission checks. The interface only hides what a user may not use.
 - Login tokens are kept in secure browser cookies and are never sent in a response body.
 
-The first three come from the case. One constraint is also written as a numbered requirement: R12 (F4) limits overdue reminders to email, sent through the university's existing email service.
+The first three come from the case. In version 2.0 no numbered requirement is a constraint: R12, the only one, was deleted together with F4.
 
 ### 2.6 User Documentation
 
-The prototype has a README that explains how to run it, and Swagger documents the backend API. There's no separate user manual for Milestone 1. The demo walkthrough in the README shows each feature in use.
+The prototype has a README that explains how to run it, and Swagger documents the backend API. There's no separate user manual for Milestones 1 and 2. The demo walkthrough in the README shows each feature in use.
 
 ### 2.7 Assumptions and Dependencies
 
 - **A-01 (F1):** R03 is measured against a catalogue of 7 items, which is the size of the prototype catalogue. The size of the real makerspace catalogue still has to be confirmed with the Makerspace Manager (TBD-F1-1).
-- **A-02:** In the prototype, university accounts are simulated by the login, and reminder emails (F4) are mock emails.
+- **A-02:** In the prototype, university accounts are simulated by the login.
 - **A-03:** The user class descriptions in section 2.3 are the team's understanding and haven't been confirmed with the client.
 - **A-04:** The browsers listed in section 2.4 are the team's assumption.
 - **A-05:** The Makerspace Manager may also process check-outs and check-ins (see BR-04).
@@ -135,8 +138,8 @@ MakerLoan is used through a web interface with a sidebar and one page per area. 
 | Availability and reservations (F1) | everyone, reservations by borrowers only |
 | Check-out and check-in (F2) | loan desk assistants, manager |
 | Item tracking (F3) | loan desk assistants, manager |
-| Overdue loans (F4) | loan desk assistants, manager |
 | Safety briefings (F5) | loan desk assistants, manager, safety officer |
+| Equipment catalog (F6) | loan desk assistants, manager |
 
 All pages share one colour palette and layout. Errors appear as readable messages on the page. A user who opens a page they aren't allowed to use sees an "access restricted" or "staff only" message.
 
@@ -149,12 +152,11 @@ The case doesn't mention any dedicated hardware. In the prototype, items are pic
 - **Database:** MongoDB stores users, equipment, loans, reservations and safety briefings.
 - **University accounts (SSO):** used for login and identity. Simulated by the prototype login.
 - **Finance asset register:** equipment records must follow it. The interface still has to be agreed with Finance, Mr. Paul Becker (TBD-ALL-3). The prototype doesn't connect to it.
-- **Email service:** used for overdue reminders (F4). Mock emails in the prototype. Access to the university email service is still open (TBD-F4-2).
 - **REST API:** the frontend talks to the backend through a JSON API documented in Swagger.
 
 ### 3.4 Communications Interfaces
 
-The frontend and backend talk to each other over HTTP(S) using JSON, and login uses secure cookies. Overdue reminders go out by email to the borrower's university address.
+The frontend and backend talk to each other over HTTP(S) using JSON, and login uses secure cookies.
 
 ## 4. System Features
 
@@ -312,7 +314,23 @@ None of the three F5 requirements is a constraint (C). R14 belongs to F5, but it
 
 ### 4.6 F6: Equipment Catalog Management
 
+#### 4.6.1 Description and Priority
+
+Desk assistants and the makerspace manager keep the equipment catalogue up to date. They can add new items, edit item details and retire items that are no longer in use, so that borrowers always search an accurate catalogue (F1). This supports business goal BG1. Priority: Medium (to be confirmed with the client).
+
+**Business rules used by this feature:** BR-01 (availability status), BR-03 (in-house items) and BR-04 (who may do what), defined in section 5.5.
+
+#### 4.6.2 Stimulus/Response Sequences
+
+| Stimulus | Response |
+|---|---|
+| A desk assistant or the manager enters the details of a new item and confirms | The system adds the item to the catalogue with the status Available |
+| A desk assistant or the manager submits a new item without a name or a category | The system refuses and explains which detail is missing |
+| A borrower or the safety officer tries to add an item | The system refuses |
+
 #### 4.6.3 Functional Requirements
+
+[new] R16 (FR, F6): The system shall let an authenticated desk assistant or the manager add a new item to the equipment catalogue by entering its name, its category, whether it is a take-home item (may leave the makerspace) or an in-house item (stays in the makerspace), and whether it requires a safety briefing, and shall create the item with the status Available.
 
 [new] R17 (FR, F6): The system shall allow authorized loan desk staff to edit an existing catalog item's category, whether the item is in-house or take-home, and whether the item needs a safety briefing, and shall show the item's new values as its current details.
 
@@ -322,13 +340,14 @@ None of the three F5 requirements is a constraint (C). R14 belongs to F5, but it
 
 | ID | Class | Where it comes from in the case | Business goal |
 |----|-------|---------------------------------|---------------|
+| R16 | FR | Scope: the equipment catalog is in scope, and the makerspace must digitise it instead of paper slips and spreadsheets. The manager, Mr. Jonas Richter, owns the catalogue. Feature F6 was added in Milestone 2 | BG1 |
 | R20 | NFR (timeliness) | BG1 requires staff to know where each item is; the 5-second threshold is the team's own target and must be confirmed with the client | BG1 |
 
 ## 5. Other Nonfunctional Requirements
 
 ### 5.1 Performance Requirements
 
-Performance targets are stated next to their features: R03 (F1, search time, 2 seconds) and R08 (F3, status update, 5 seconds). The timing for overdue reminders is in F4 (R11).
+Performance targets are stated next to their features: R03 (F1, search time, 2 seconds), R08 (F3, status update, 5 seconds) and R20 (F6, catalogue change visible in search, 5 seconds).
 
 ### 5.2 Safety Requirements
 
@@ -336,18 +355,18 @@ Equipment whose catalog record marks it as requiring a safety briefing may only 
 
 ### 5.3 Security Requirements
 
-These rules apply to the whole system and aren't counted among R01–R15:
+These rules apply to the whole system and aren't counted among R01–R20:
 
 - Every function needs a logged-in university account.
 - The backend checks permissions on every request. Hiding a page in the interface is only a convenience.
 - Passwords are stored only as hashes and are never returned.
 - Login tokens are kept in secure browser cookies.
-- Check-outs and check-ins are written to an audit log. Overdue flags and reminders are written to the audit log too.
+- Check-outs and check-ins are written to an audit log.
 - Item and loan updates at check-out and check-in are atomic, so two desks can't check out the same item or return the same loan twice.
 
 ### 5.4 Software Quality Attributes
 
-We state no other quality attributes. The case gives no figures for usability, availability or maintainability, and we haven't invented any. R03, R08 and R11 are the only measurable quality targets, and their figures are the team's own.
+We state no other quality attributes. The case gives no figures for usability, availability or maintainability, and we haven't invented any. R03, R08 and R20 are the only measurable quality targets, and their figures are the team's own.
 
 ### 5.5 Business Rules
 
@@ -386,7 +405,7 @@ The system keeps data on users (with role and safety status), equipment (with st
 | Term | Definition |
 |---|---|
 | Active reservation | A reservation that has not been cancelled and has not yet been fulfilled by a check-out |
-| Audit log (system log) | A record of who did what and when, kept for check-out, check-in, overdue flags and reminders (F4) |
+| Audit log (system log) | A record of who did what and when, kept for check-out and check-in |
 | Available | An item that is neither Checked Out nor Reserved (BR-01) |
 | Borrower | A student, staff member or lecturer who borrows equipment |
 | Catalogue | The list of all equipment that exists in the makerspace |
@@ -397,8 +416,9 @@ The system keeps data on users (with role and safety status), equipment (with st
 | Loan | The record of an item handed to a borrower, from check-out until check-in |
 | Loan desk assistant | The student assistant who hands out and takes back equipment |
 | Makerspace Manager | The person in charge of the makerspace and the project client (Mr. Jonas Richter) |
-| Overdue | A loan that has passed its due date and time and has not been returned |
+| Overdue | A loan that has passed its due date and time and has not been returned. Overdue handling (F4) was deleted in version 2.0 |
 | Reserved | An item that is not Checked Out and has an active reservation for the current day (BR-01) |
+| Retired item | An item that has been taken out of use in the equipment catalogue (F6). Retired items are not shown in the catalogue (BR-01) |
 | Safety briefing | A short safety instruction a borrower must complete before using safety-relevant equipment |
 | Safety-relevant equipment | Equipment that needs a valid safety briefing, for example power tools |
 | Safety Officer | The person who ensures safety compliance (Ms. Grace Okafor) |
@@ -420,12 +440,13 @@ The system keeps data on users (with role and safety status), equipment (with st
 | R07 | `GET /api/tracking/:id` and `GET /api/tracking/all`; Item tracking page | Open an item and check status and location |
 | R08 | The status and location update happens inside `POST /api/loans/checkout` and `POST /api/loans/{id}/checkin` (F2); the Check-out page | Check out or check in an item and compare the item's update time with the loan time (within 5 seconds) |
 | R09 | `PATCH /api/tracking/:id`; equipment `lastModifiedBy` and update timestamp | Change an item's location as desk@ and check that the staff ID and the time are recorded |
-| R10 | Job that runs every minute and flags late loans; `POST /api/overdue/run`; `GET /api/overdue`; status Overdue in `GET /api/loans/active`; Overdue loans page | Check out an item with a due time a few minutes ahead; after that time the loan shows as Overdue (tested: flagged by the job 20–23 s after the due time) |
-| R11 | `GET /api/overdue/timeliness`; flag time and reminder-sent time in the audit log (OVERDUE_FLAGGED, OVERDUE_REMINDER_SENT); delay shown by `GET /api/overdue` | Compare the delay with 15 minutes and read the monthly percentage against 95% (tested: 0.7 seconds, 100%) |
-| R12 | Reminder record with channel `email` and the borrower's university address, shown by `GET /api/overdue`; mock email in the prototype | Check that the reminder channel is email and the address is the borrower's (tested) |
+| R10 (deleted) | Removed in version 2.0 together with F4 | Not applicable |
+| R11 (deleted) | Removed in version 2.0 together with F4 | Not applicable |
+| R12 (deleted) | Removed in version 2.0 together with F4 | Not applicable |
 | R13 | `POST /api/safety/briefings`; Record briefing form and history on the Safety briefings page | Record a briefing and check the borrower, the staff member, the time and the certification |
 | R14 | Safety check inside `POST /api/loans/checkout` (F2); `GET /api/safety/status/:borrowerId` (F5) | Check out a power tool to an uncertified borrower: refused before anything changes; to a certified borrower: allowed |
 | R15 | Role checks on the F5 safety endpoints; Safety briefings page | Desk, manager and safety officer succeed; a student gets 403; a logged-out user gets 401 |
+| R16 | `POST /api/catalog` (add item) and `GET /api/catalog`; "Add an item (R16)" form on the Equipment catalog page (/catalog) | Log in as desk@, add an item: it appears in the table and in the availability search with status Available; a borrower gets 403 |
 
 ## Appendix C: To Be Determined List
 
@@ -433,8 +454,8 @@ The system keeps data on users (with role and safety status), equipment (with st
 - **TBD-F1-2:** Pickup time and how long a reservation is held.
 - **TBD-F1-3:** Cancelling a reservation and viewing "my reservations". The prototype provides both, but R01–R03 do not cover them.
 - **TBD-F1-4:** University accounts and single sign-on are simulated by the prototype login.
-- **TBD-F4-1:** Whether the client wants a grace period after the due time before a loan counts as overdue, and whether reminders repeat after the first one. R10–R12 define an overdue loan as one whose due date and time has passed, with one first reminder to the borrower.
-- **TBD-F4-2:** Access to the university email service for reminders, to be agreed with University IT.
+- **TBD-F4-1:** Closed in version 2.0: F4 (overdue handling) was deleted.
+- **TBD-F4-2:** Closed in version 2.0: F4 (overdue handling) was deleted.
 - **TBD-ALL-1:** Priority (High, Medium, Low) of each feature, to be confirmed with the client.
 - **TBD-ALL-2:** Hosting platform and environment agreed with University IT.
 - **TBD-ALL-3:** Interface to the finance asset register (Finance, Mr. Paul Becker).
@@ -454,9 +475,14 @@ The system keeps data on users (with role and safety status), equipment (with st
 | R07 | F3 | FR | BG1 |
 | R08 | F3 | NFR | BG1 |
 | R09 | F3 | FR | BG1 |
-| R10 | F4 | FR | BG3 |
-| R11 | F4 | NFR | BG3 |
-| R12 | F4 | C | BG3 |
+| R10 | F4 (deleted) | FR | BG3 |
+| R11 | F4 (deleted) | NFR | BG3 |
+| R12 | F4 (deleted) | C | BG3 |
 | R13 | F5 | FR | BG4 |
 | R14 | F5 | FR | BG4 |
 | R15 | F5 | NFR | BG4 |
+| R16 | F6 | FR | BG1 |
+| R17 | F6 | FR | BG1 |
+| R18 | F6 | FR | BG1 |
+| R19 | F6 | NFR | BG1 |
+| R20 | F6 | NFR | BG1 |

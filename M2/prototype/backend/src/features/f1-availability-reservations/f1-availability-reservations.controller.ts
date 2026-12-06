@@ -26,6 +26,11 @@ export class F1AvailabilityReservationsController {
   async search(@Query() query: SearchAvailabilityDto): Promise<SearchAvailabilityResponseDto> {
     const started = Date.now();
     const items = await this.service.search(query);
-    return { items, count: items.length, tookMs: Date.now() - started };
+    return {
+      items,
+      count: items.length,
+      tookMs: Date.now() - started,
+      observedAt: new Date().toISOString(),
+    };
   }
 }

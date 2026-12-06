@@ -7,5 +7,10 @@ export interface CatalogItem {
   requiresSafetyBriefing: boolean;
   status: string;
   location?: string;
-  updatedAt?: string;
+  updatedAt?: string | null;
+}
+
+export interface AvailabilitySearchSnapshot {
+  items: Pick<CatalogItem, '_id' | 'updatedAt'>[];
+  observedAt: string;
 }

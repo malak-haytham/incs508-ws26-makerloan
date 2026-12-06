@@ -54,6 +54,7 @@ export class F1AvailabilityReservationsService {
       canLeaveMakerspace: i.canLeaveMakerspace,
       requiresSafetyBriefing: i.requiresSafetyBriefing,
       location: i.location,
+      updatedAt: i.updatedAt?.toISOString() ?? null,
       availability:
         i.status === EquipmentStatus.ON_LOAN
           ? AvailabilityStatus.CHECKED_OUT

@@ -14,6 +14,7 @@ import { F2CheckoutCheckinModule } from './features/f2-checkout-checkin/f2-check
 import { F3StatusTrackingModule } from './features/f3-status-tracking/f3-status-tracking.module';
 import { F4OverdueModule } from './features/f4-overdue/f4-overdue.module';
 import { F5SafetyModule } from './features/f5-safety/f5-safety.module';
+import { F6EquipmentCatalogModule } from './features/f6-equipment-catalog/f6-equipment-catalog.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { UsersModule } from './users/users.module';
 
@@ -37,6 +38,7 @@ import { UsersModule } from './users/users.module';
     F3StatusTrackingModule,
     F4OverdueModule,
     F5SafetyModule,
+    F6EquipmentCatalogModule,
   ],
   controllers: [AppController],
   providers: [

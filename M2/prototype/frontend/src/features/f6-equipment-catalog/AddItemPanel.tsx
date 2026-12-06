@@ -2,9 +2,10 @@
 import { useState, type FormEvent } from 'react';
 import { api, errorMessage } from '../../api/client';
 import { useToast } from '../../components/ToastContext';
+import type { CatalogItem } from './types';
 
 interface Props {
-  onChanged: () => void | Promise<void>;
+  onChanged: (item: CatalogItem) => void | Promise<void>;
 }
 
 export default function AddItemPanel({ onChanged }: Props) {
@@ -22,7 +23,7 @@ export default function AddItemPanel({ onChanged }: Props) {
     setSaving(true);
     setError('');
     try {
-      await api.post('/catalog', {
+      const { data: item } = await api.post<CatalogItem>('/catalog', {
         name: name.trim(),
         category: category.trim(),
         canLeaveMakerspace,
@@ -33,7 +34,7 @@ export default function AddItemPanel({ onChanged }: Props) {
       setCategory('');
       setCanLeaveMakerspace(true);
       setRequiresSafetyBriefing(false);
-      await onChanged();
+      await onChanged(item);
     } catch (requestError) {
       setError(errorMessage(requestError));
     } finally {

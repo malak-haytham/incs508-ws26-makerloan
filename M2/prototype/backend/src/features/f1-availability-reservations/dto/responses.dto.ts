@@ -14,6 +14,7 @@ export class AvailabilityItemDto {
   @ApiProperty({ description: 'false = in-makerspace use only' }) canLeaveMakerspace: boolean;
   @ApiProperty() requiresSafetyBriefing: boolean;
   @ApiProperty({ example: 'Makerspace shelf' }) location: string;
+  @ApiProperty({ type: String, format: 'date-time', nullable: true }) updatedAt: string | null;
   @ApiProperty({ enum: AvailabilityStatus, description: 'R01: availability status as defined in BR-01' })
   availability: AvailabilityStatus;
 }
@@ -23,6 +24,8 @@ export class SearchAvailabilityResponseDto {
   @ApiProperty({ example: 7 }) count: number;
   @ApiProperty({ example: 12, description: 'R03: server time spent on the search, in milliseconds' })
   tookMs: number;
+  @ApiProperty({ type: String, format: 'date-time', description: 'Server timestamp when the search results were observed' })
+  observedAt: string;
 }
 
 export class ReservationDto {

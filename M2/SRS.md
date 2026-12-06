@@ -207,11 +207,11 @@ Loan desk assistants process the loans. They hand equipment to a borrower with a
 
 #### 4.2.3 Functional Requirements
 
-| ID | Type | Requirement |
-|----|------|-------------|
-| R04 | Functional | The system shall allow authorized loan desk staff to check out an item to a borrower, recording the borrower, the item, the due date, the item's condition at hand-out, and who issued the loan and when. |
-| R05 | Functional | The system shall allow authorized loan desk staff to check in a borrowed item, recording its condition on return (good, damaged or missing parts, with an optional note), closing the loan and making the item available again. |
-| R06 | Functional | The system shall show authorized loan desk staff the items that are currently on loan, with the item, the borrower and the due date. |
+R04 (FR, F2): The system shall allow authorized loan desk staff to check out an item to a borrower, recording the borrower, the item, the due date, the item's condition at hand-out, and who issued the loan and when.
+
+R05 (FR, F2): The system shall allow authorized loan desk staff to check in a borrowed item, recording its condition on return (good, damaged or missing parts, with an optional note), closing the loan and making the item available again.
+
+[modified] R06 (FR, F2): The system shall show authorized loan desk staff the items that are currently on loan, with the item, the borrower and the due date.
 
 **Classification and source (case description)**
 
@@ -313,6 +313,8 @@ None of the three F5 requirements is a constraint (C). R14 belongs to F5, but it
 ### 4.6 F6: Equipment Catalog Management
 
 #### 4.6.3 Functional Requirements
+
+[new] R17 (FR, F6): The system shall allow authorized loan desk staff to edit an existing catalog item's category, whether the item is in-house or take-home, and whether the item needs a safety briefing, and shall show the item's new values as its current details.
 
 [new] R20 (NFR, F6): The system shall reflect each successful catalog addition, edit, or retirement in availability search results within 5 seconds after the catalog change is saved.
 

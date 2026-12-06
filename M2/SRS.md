@@ -213,7 +213,7 @@ R04 (FR, F2): The system shall allow authorized loan desk staff to check out an 
 
 R05 (FR, F2): The system shall allow authorized loan desk staff to check in a borrowed item, recording its condition on return (good, damaged or missing parts, with an optional note), closing the loan and making the item available again.
 
-[modified] R06 (FR, F2): The system shall show authorized loan desk staff the items that are currently on loan, with the item, the borrower and the due date.
+[modified] R06 (FR, F2): The system shall show authorized loan desk staff the items that are currently on loan, with the item, the borrower, the due date and the status of each loan.
 
 **Classification and source (case description)**
 

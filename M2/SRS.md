@@ -341,6 +341,7 @@ Desk assistants and the makerspace manager keep the equipment catalogue up to da
 | ID | Class | Where it comes from in the case | Business goal |
 |----|-------|---------------------------------|---------------|
 | R16 | FR | Scope: the equipment catalog is in scope, and the makerspace must digitise it instead of paper slips and spreadsheets. The manager, Mr. Jonas Richter, owns the catalogue. Feature F6 was added in Milestone 2 | BG1 |
+| R17 | FR | Scope: the equipment catalog is in scope. The case leaves the inventory categories and which items need a safety briefing open, so staff must be able to edit them. | BG1 |
 | R20 | NFR (timeliness) | BG1 requires staff to know where each item is; the 5-second threshold is the team's own target and must be confirmed with the client | BG1 |
 
 ## 5. Other Nonfunctional Requirements

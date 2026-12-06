@@ -146,7 +146,7 @@ export class F2CheckoutCheckinService {
 
     // Atomic update so a loan cannot be returned twice.
     const loan = await this.loans.findOneAndUpdate(
-      { _id: loanId, status: { $in: [LoanStatus.ACTIVE, LoanStatus.OVERDUE] } },
+      { _id: loanId, status: LoanStatus.ACTIVE },
       {
         status: LoanStatus.RETURNED,
         returnedAt: new Date(),
@@ -193,10 +193,10 @@ export class F2CheckoutCheckinService {
       .exec();
   }
 
-  /** Loans currently out (ACTIVE or OVERDUE), for the desk screen. */
+  /** Loans currently out (ACTIVE), for the desk screen. */
   findActive() {
     return this.loans
-      .find({ status: { $in: [LoanStatus.ACTIVE, LoanStatus.OVERDUE] } })
+      .find({ status: LoanStatus.ACTIVE })
       .populate('equipment', 'name category')
       .populate('borrower', 'fullName email')
       .sort({ dueDate: 1 })

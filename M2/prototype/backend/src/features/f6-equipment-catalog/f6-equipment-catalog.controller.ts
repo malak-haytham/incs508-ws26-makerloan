@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { F6EquipmentCatalogService } from './f6-equipment-catalog.service';
 import { CreateItemDto } from './dto/create-item.dto';
+import { UpdateItemDto } from './dto/update-item.dto';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { Role } from '../../common/enums/role.enum';
@@ -37,5 +38,21 @@ export class F6EquipmentCatalogController {
   @ApiResponse({ status: 403, description: 'Forbidden.' })
   addItem(@Body() dto: CreateItemDto, @CurrentUser() user: any) {
     return this.service.addItem(dto, user._id || user.id);
+  }
+
+  // R17 (Renad): edit an existing item
+  @Patch(':id')
+  @Roles(Role.DESK_ASSISTANT, Role.MANAGER)
+  @ApiOperation({
+    summary: "Edit an item's details",
+    description:
+      'R17: change an existing item\'s category, whether it can leave the makerspace, and whether it needs a safety briefing.',
+  })
+  @ApiResponse({ status: 200, description: 'Item updated.' })
+  @ApiResponse({ status: 400, description: 'Invalid input or item id.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Item not found.' })
+  updateItem(@Param('id') id: string, @Body() dto: UpdateItemDto, @CurrentUser() user: any) {
+    return this.service.updateItem(id, dto, user._id || user.id);
   }
 }

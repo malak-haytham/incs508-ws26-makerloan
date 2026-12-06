@@ -75,7 +75,7 @@ export class F2CheckoutCheckinController {
     summary: 'List loans currently out',
     description: 'R06: The desk assistant sees which items are out, with whom, and when they are due.',
   })
-  @ApiResponse({ status: 200, description: 'Active and overdue loans' })
+  @ApiResponse({ status: 200, description: 'Active loans (items currently out)' })
   @ApiResponse({ status: 401, description: 'Not logged in', type: ErrorResponseDto })
   @ApiResponse({ status: 403, description: 'Wrong role', type: ErrorResponseDto })
   findActive() {

@@ -209,11 +209,11 @@ Loan desk assistants process the loans. They hand equipment to a borrower with a
 
 #### 4.2.3 Functional Requirements
 
-| ID | Type | Requirement |
-|----|------|-------------|
-| R04 | Functional | The system shall allow authorized loan desk staff to check out an item to a borrower, recording the borrower, the item, the due date, the item's condition at hand-out, and who issued the loan and when. |
-| R05 | Functional | The system shall allow authorized loan desk staff to check in a borrowed item, recording its condition on return (good, damaged or missing parts, with an optional note), closing the loan and making the item available again. |
-| R06 | Functional | The system shall show authorized loan desk staff the items that are currently on loan, with the item, the borrower, the due date and the status of each loan (Active or Overdue). |
+R04 (FR, F2): The system shall allow authorized loan desk staff to check out an item to a borrower, recording the borrower, the item, the due date, the item's condition at hand-out, and who issued the loan and when.
+
+R05 (FR, F2): The system shall allow authorized loan desk staff to check in a borrowed item, recording its condition on return (good, damaged or missing parts, with an optional note), closing the loan and making the item available again.
+
+[modified] R06 (FR, F2): The system shall show authorized loan desk staff the items that are currently on loan, with the item, the borrower, the due date and the status of each loan.
 
 **Classification and source (case description)**
 
@@ -332,6 +332,8 @@ Desk assistants and the makerspace manager keep the equipment catalogue up to da
 
 [new] R16 (FR, F6): The system shall let an authenticated desk assistant or the manager add a new item to the equipment catalogue by entering its name, its category, whether it is a take-home item (may leave the makerspace) or an in-house item (stays in the makerspace), and whether it requires a safety briefing, and shall create the item with the status Available.
 
+[new] R17 (FR, F6): The system shall allow authorized loan desk staff to edit an existing catalog item's category, whether the item is in-house or take-home, and whether the item needs a safety briefing, and shall show the item's new values as its current details.
+
 [new] R20 (NFR, F6): The system shall reflect each successful catalog addition, edit, or retirement in availability search results within 5 seconds after the catalog change is saved.
 
 **Classification and source (case description)**
@@ -339,6 +341,7 @@ Desk assistants and the makerspace manager keep the equipment catalogue up to da
 | ID | Class | Where it comes from in the case | Business goal |
 |----|-------|---------------------------------|---------------|
 | R16 | FR | Scope: the equipment catalog is in scope, and the makerspace must digitise it instead of paper slips and spreadsheets. The manager, Mr. Jonas Richter, owns the catalogue. Feature F6 was added in Milestone 2 | BG1 |
+| R17 | FR | Scope: the equipment catalog is in scope. The case leaves the inventory categories and which items need a safety briefing open, so staff must be able to edit them. | BG1 |
 | R20 | NFR (timeliness) | BG1 requires staff to know where each item is; the 5-second threshold is the team's own target and must be confirmed with the client | BG1 |
 
 ## 5. Other Nonfunctional Requirements
@@ -445,6 +448,7 @@ The system keeps data on users (with role and safety status), equipment (with st
 | R14 | Safety check inside `POST /api/loans/checkout` (F2); `GET /api/safety/status/:borrowerId` (F5) | Check out a power tool to an uncertified borrower: refused before anything changes; to a certified borrower: allowed |
 | R15 | Role checks on the F5 safety endpoints; Safety briefings page | Desk, manager and safety officer succeed; a student gets 403; a logged-out user gets 401 |
 | R16 | `POST /api/catalog` (add item) and `GET /api/catalog`; "Add an item (R16)" form on the Equipment catalog page (/catalog) | Log in as desk@, add an item: it appears in the table and in the availability search with status Available; a borrower gets 403 |
+| R17 | `PATCH /api/catalog/:id`; "Edit an item (R17)" form on the Equipment catalog page (/catalog) | Log in as desk@, select an item, change its category and save: the table shows the new category, and the timing line confirms the change in the availability search |
 
 ## Appendix C: To Be Determined List
 

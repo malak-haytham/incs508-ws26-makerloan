@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorMessage } from '../../api/client';
 import AddItemPanel from './AddItemPanel';
+import EditItemPanel from './EditItemPanel'; // R17 (Renad)
 import type { AvailabilitySearchSnapshot, CatalogItem } from './types';
 import './f6.css';
 
@@ -125,6 +126,7 @@ export default function F6Page() {
       </section>
 
       <AddItemPanel onChanged={loadItems} />
+      <EditItemPanel items={items} onChanged={loadItems} /> {/* R17 (Renad) */}
     </main>
   );
 }

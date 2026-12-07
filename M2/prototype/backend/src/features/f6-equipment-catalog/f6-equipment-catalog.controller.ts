@@ -40,6 +40,20 @@ export class F6EquipmentCatalogController {
     return this.service.addItem(dto, user._id || user.id);
   }
 
+  // R18 (Arwa): retire an item
+  @Patch(':id/retire')
+  @Roles(Role.DESK_ASSISTANT, Role.MANAGER)
+  @ApiOperation({
+    summary: 'Retire an equipment item',
+    description: 'R18: Removes an item from the catalog so it cannot be reserved or checked out.',
+  })
+  @ApiResponse({ status: 200, description: 'Item retired successfully.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({ status: 404, description: 'Equipment not found.' })
+  retireItem(@Param('id') id: string) {
+    return this.service.retireItem(id);
+  }
+
   // R17 (Renad): edit an existing item
   @Patch(':id')
   @Roles(Role.DESK_ASSISTANT, Role.MANAGER)

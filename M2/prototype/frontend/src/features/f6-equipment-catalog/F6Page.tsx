@@ -88,6 +88,20 @@ export default function F6Page() {
     void loadItems();
   }, [loadItems]);
 
+  // R18 (Arwa): Retire an item
+  const handleRetire = async (id: string) => {
+    if (!window.confirm('Are you sure you want to retire this item? It will be hidden from borrowers.')) {
+      return;
+    }
+    
+    try {
+      const response = await api.patch<CatalogItem>(`/catalog/${id}/retire`);
+      await loadItems(response.data);
+    } catch (requestError) {
+      setError(errorMessage(requestError));
+    }
+  };
+
   return (
     <main className="f6-page">
       <section className="f6-card">
@@ -108,6 +122,7 @@ export default function F6Page() {
                 <th>Take-home</th>
                 <th>Safety briefing</th>
                 <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -118,6 +133,17 @@ export default function F6Page() {
                   <td>{item.canLeaveMakerspace ? 'Yes' : 'In-house only'}</td>
                   <td>{item.requiresSafetyBriefing ? 'Required' : 'No'}</td>
                   <td>{item.status}</td>
+                  <td>
+                    {/* R18 (Arwa): Retire Button */}
+                    {item.status !== 'RETIRED' && (
+                      <button
+                        onClick={() => handleRetire(item._id)}
+                        className="f6-retire-btn"
+                      >
+                        Retire
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

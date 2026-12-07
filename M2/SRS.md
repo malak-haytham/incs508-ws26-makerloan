@@ -334,6 +334,8 @@ Desk assistants and the makerspace manager keep the equipment catalogue up to da
 
 [new] R17 (FR, F6): The system shall allow authorized loan desk staff to edit an existing catalog item's category, whether the item is in-house or take-home, and whether the item needs a safety briefing, and shall show the item's new values as its current details.
 
+[new] R18 (FR, F6): The system shall allow authorized staff to retire an equipment item, removing it from the public catalog and preventing it from being reserved or checked out.
+
 [new] R20 (NFR, F6): The system shall reflect each successful catalog addition, edit, or retirement in availability search results within 5 seconds after the catalog change is saved.
 
 **Classification and source (case description)**
@@ -342,6 +344,7 @@ Desk assistants and the makerspace manager keep the equipment catalogue up to da
 |----|-------|---------------------------------|---------------|
 | R16 | FR | Scope: the equipment catalog is in scope, and the makerspace must digitise it instead of paper slips and spreadsheets. The manager, Mr. Jonas Richter, owns the catalogue. Feature F6 was added in Milestone 2 | BG1 |
 | R17 | FR | Scope: the equipment catalog is in scope. The case leaves the inventory categories and which items need a safety briefing open, so staff must be able to edit them. | BG1 |
+| R18 | FR | F6 feature: retiring equipment to keep the catalog up to date. | BG1 |
 | R20 | NFR (timeliness) | BG1 requires staff to know where each item is; the 5-second threshold is the team's own target and must be confirmed with the client | BG1 |
 
 ## 5. Other Nonfunctional Requirements
@@ -449,7 +452,7 @@ The system keeps data on users (with role and safety status), equipment (with st
 | R15 | Role checks on the F5 safety endpoints; Safety briefings page | Desk, manager and safety officer succeed; a student gets 403; a logged-out user gets 401 |
 | R16 | `POST /api/catalog` (add item) and `GET /api/catalog`; "Add an item (R16)" form on the Equipment catalog page (/catalog) | Log in as desk@, add an item: it appears in the table and in the availability search with status Available; a borrower gets 403 |
 | R17 | `PATCH /api/catalog/:id`; "Edit an item (R17)" form on the Equipment catalog page (/catalog) | Log in as desk@, select an item, change its category and save: the table shows the new category, and the timing line confirms the change in the availability search |
-
+| R18 | PATCH /api/catalog/:id/retire; "Retire" button on the Equipment catalog page (/catalog) | Log in as desk@, click Retire on an item: the item's status changes to RETIRED, and it disappears from the F1 search and F3 tracking dropdown |
 ## Appendix C: To Be Determined List
 
 - **TBD-F1-1:** Number of items in the real makerspace catalogue (the prototype has 7, assumption A-01), to be confirmed with the Makerspace Manager.

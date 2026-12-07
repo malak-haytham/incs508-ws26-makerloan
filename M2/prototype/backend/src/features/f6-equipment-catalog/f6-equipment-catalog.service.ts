@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
-import { Equipment } from '../../equipment/schemas/equipment.schema';
+import { Equipment, EquipmentStatus } from '../../equipment/schemas/equipment.schema';
 
 @Injectable()
 export class F6EquipmentCatalogService {
@@ -26,7 +26,23 @@ export class F6EquipmentCatalogService {
     });
   }
 
-    // R17 (Renad): edit an existing item's category, take-home flag and safety flag
+  // R18 (Arwa): retire an item
+  async retireItem(id: string) {
+    if (!isValidObjectId(id)) throw new BadRequestException('Invalid item id');
+    
+    const updated = await this.equipmentModel
+      .findByIdAndUpdate(
+        id,
+        { status: EquipmentStatus.RETIRED },
+        { new: true }
+      )
+      .exec();
+      
+    if (!updated) throw new NotFoundException('Item not found');
+    return updated;
+  }
+
+  // R17 (Renad): edit an existing item's category, take-home flag and safety flag
   async updateItem(id: string, dto: UpdateItemDto, userId: string) {
     if (!isValidObjectId(id)) throw new BadRequestException('Invalid item id');
     const updated = await this.equipmentModel

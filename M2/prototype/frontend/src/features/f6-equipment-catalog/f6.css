@@ -12,3 +12,17 @@
 .f6-submit { margin-top: 1rem; padding: 0.5rem 1rem; cursor: pointer; }
 .f6-table { width: 100%; border-collapse: collapse; }
 .f6-table th, .f6-table td { padding: 0.5rem; text-align: left; border-bottom: 1px solid rgba(128, 128, 128, 0.25); }
+
+/* Added for R18 (Arwa) - Retire Button */
+.f6-retire-btn {
+  background-color: #C41E3A;
+  color: white;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.f6-retire-btn:hover {
+  background-color: #9B172E;
+}

@@ -15,7 +15,7 @@ export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
   constructor(@InjectModel(Notification.name) private readonly model: Model<NotificationDocument>) {}
 
-  /** Call for overdue events and safety-briefing failures. Persists + logs (channel is simulated). */
+  /** Call for safety-briefing failures. Persists + logs (channel is simulated). */
   async notify(input: NotifyInput) {
     this.logger.log(`[${input.type}] -> user ${input.userId}: ${input.message}`);
     return this.model.create(input);

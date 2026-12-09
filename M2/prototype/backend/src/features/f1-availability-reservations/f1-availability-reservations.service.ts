@@ -81,18 +81,23 @@ export class F1AvailabilityReservationsService {
     const day = startOfDay(new Date(dto.date));
     if (day <= startOfDay(new Date())) throw new BadRequestException('Reservation date must be in the future');
 
-    const clash = await this.reservations.findOne({
-      equipment: item._id, status: ReservationStatus.ACTIVE, reservedFor: day,
-    });
-    if (clash) throw new ConflictException('This item is already reserved for that day');
-
-    return this.reservations.create({ equipment: item._id, borrower: userId, reservedFor: day });
+    // Wait for the database constraint before handling simultaneous bookings.
+    await this.reservations.init();
+    try {
+      return await this.reservations.create({ equipment: item._id, borrower: userId, reservedFor: day });
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 11000) {
+        throw new ConflictException('This item is already reserved for that day');
+      }
+      throw error;
+    }
   }
 
   /** The caller's own reservations, newest date first. */
   myReservations(userId: string) {
     return this.reservations
-      .find({ borrower: userId })
+      // Existing records can store either a string or an ObjectId (also handled by F2).
+      .find({ $expr: { $eq: [{ $toString: '$borrower' }, userId] } })
       .sort({ reservedFor: -1 })
       .populate('equipment', 'name category')
       .lean();

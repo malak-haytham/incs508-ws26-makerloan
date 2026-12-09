@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { isValidObjectId, Model } from 'mongoose';
 import { CreateItemDto } from './dto/create-item.dto';
@@ -27,18 +27,23 @@ export class F6EquipmentCatalogService {
   }
 
   // R18 (Arwa): retire an item
-  async retireItem(id: string) {
+  async retireItem(id: string, userId: string) {
     if (!isValidObjectId(id)) throw new BadRequestException('Invalid item id');
     
     const updated = await this.equipmentModel
-      .findByIdAndUpdate(
-        id,
-        { status: EquipmentStatus.RETIRED },
+      .findOneAndUpdate(
+        { _id: id, status: { $ne: EquipmentStatus.ON_LOAN } },
+        { status: EquipmentStatus.RETIRED, lastModifiedBy: userId },
         { new: true }
       )
       .exec();
       
-    if (!updated) throw new NotFoundException('Item not found');
+    if (!updated) {
+      if (await this.equipmentModel.exists({ _id: id })) {
+        throw new ConflictException('Check the item in before retiring it.');
+      }
+      throw new NotFoundException('Item not found');
+    }
     return updated;
   }
 

@@ -8,6 +8,7 @@ import './login.css';
 export default function Login() {
   const { login, authError, retryAuth } = useAuth();
   const nav = useNavigate();
+  const [demoAccount, setDemoAccount] = useState('student');
   const [email, setEmail] = useState('student@giu-uni.de');
   const [password, setPassword] = useState('Password123');
   const [showPassword, setShowPassword] = useState(false);
@@ -41,17 +42,15 @@ export default function Login() {
       <section className="login-brand-panel">
         <div className="login-brand-lockup"><span className="login-brand-mark">M</span><span>maker<span>loan</span></span></div>
         <div className="login-brand-message">
-          <span className="login-eyebrow"><span /> GIU MAKERSPACE</span>
-          <h1>Tools for the ideas you haven’t made yet.</h1>
-          <p>One workspace for finding equipment, managing loans, and building with confidence.</p>
+          <h1>GIU Makerspace</h1>
+          <p>Equipment reservations, loans and safety briefings.</p>
         </div>
-        <div className="login-brand-visual" aria-hidden="true"><span className="login-visual-circle" /><span className="login-visual-square" /><span className="login-visual-line" /><span className="login-visual-dot" /></div>
-        <div className="login-brand-footer"><span>MAKERLOAN</span><span>Equipment lending, organized.</span></div>
+        <div className="login-brand-footer"><span>MakerLoan · Milestone 2</span></div>
       </section>
 
       <section className="login-form-panel">
         <div className="login-form-wrap">
-          <div className="login-form-heading"><span className="login-mobile-mark">M</span><span className="login-form-eyebrow">WELCOME TO MAKERLOAN</span><h2>Sign in to your workspace</h2><p>Use your university account to continue.</p></div>
+          <div className="login-form-heading"><span className="login-mobile-mark">M</span><h2>Sign in to MakerLoan</h2><p>Use your university account to continue.</p></div>
           {authError && <RequestError message={authError} onRetry={retryAuth} />}
           <form className="login-form" onSubmit={submit}>
             <label htmlFor="login-email">University email</label>
@@ -64,7 +63,27 @@ export default function Login() {
             {error && <RequestError message={error} onRetry={attemptLogin} retrying={busy} />}
             <button className="login-submit" type="submit" disabled={busy}>{busy ? <><span className="login-spinner" /> Signing in…</> : <>Sign in <span aria-hidden="true">→</span></>}</button>
           </form>
-          <div className="login-demo-note"><span className="login-demo-icon" aria-hidden="true">i</span><p><strong>Demo workspace</strong><br />Use the seeded account shown above, or another demo account from the project README.</p></div>
+          <details className="login-demo-note">
+            <summary>Demo accounts</summary>
+            <div className="login-demo-controls">
+              <label htmlFor="demo-account">Test as</label>
+              <select id="demo-account" value={demoAccount} onChange={(event) => setDemoAccount(event.target.value)}>
+                <option value="student">Student</option>
+                <option value="certified">Certified student</option>
+                <option value="staff">Staff borrower</option>
+                <option value="lecturer">Lecturer</option>
+                <option value="desk">Desk assistant</option>
+                <option value="manager">Manager</option>
+                <option value="safety">Safety officer</option>
+              </select>
+              <button type="button" disabled={busy} onClick={() => {
+                setEmail(`${demoAccount}@giu-uni.de`);
+                setPassword('Password123');
+                setError('');
+                document.getElementById('login-email')?.focus();
+              }}>Fill credentials</button>
+            </div>
+          </details>
         </div>
         <div className="login-copyright">German International University <span>·</span> MakerLoan prototype</div>
       </section>

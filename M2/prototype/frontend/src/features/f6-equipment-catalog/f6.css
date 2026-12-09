@@ -1,28 +1,31 @@
-.f6-page { display: grid; gap: 1rem; padding: 1rem; }
-.f6-card { padding: 1.25rem; border-radius: 12px; border: 1px solid rgba(128, 128, 128, 0.3); }
-.f6-eyebrow { margin: 0; font-size: 0.8rem; opacity: 0.7; }
-.f6-lead, .f6-muted { opacity: 0.75; }
-.f6-error { color: #c0392b; }
-.f6-timing { font-size: 0.85rem; margin: 0.5rem 0 1rem; }
-.f6-timing.success { color: #197a45; }
-.f6-timing.failure { color: #c0392b; }
-.f6-label { display: block; margin-top: 0.75rem; font-weight: 600; }
-.f6-control { display: block; width: 100%; max-width: 28rem; padding: 0.5rem; margin-top: 0.25rem; }
-.f6-check { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.75rem; }
-.f6-submit { margin-top: 1rem; padding: 0.5rem 1rem; cursor: pointer; }
-.f6-table { width: 100%; border-collapse: collapse; }
-.f6-table th, .f6-table td { padding: 0.5rem; text-align: left; border-bottom: 1px solid rgba(128, 128, 128, 0.25); }
-
-/* Added for R18 (Arwa) - Retire Button */
-.f6-retire-btn {
-  background-color: #C41E3A;
-  color: white;
-  padding: 5px 10px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-}
-.f6-retire-btn:hover {
-  background-color: #9B172E;
-}
+.f6-page { display: grid; gap: 18px; margin: 0 auto; max-width: 1240px; }
+.f6-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; min-width: 0; padding: clamp(15px, 2.4vw, 24px); }
+.f6-card h2 { font-size: 1.05rem; letter-spacing: -0.02em; margin: 0 0 12px; }
+.f6-toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.f6-toolbar h2 { margin: 0; }
+.f6-toolbar h2 span { color: var(--color-muted); font-size: 0.8rem; margin-left: 5px; }
+.f6-toolbar input { max-width: 280px; }
+.f6-muted { color: var(--color-muted); }
+.f6-error, .f6-timing.failure { color: var(--color-danger); }
+.f6-timing { background: var(--color-highlight-soft); border-radius: 8px; color: var(--color-ink); font-size: 0.82rem; line-height: 1.45; margin: 16px 0; padding: 10px 12px; }
+.f6-timing.success { color: var(--color-success); }
+.f6-forms { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.f6-label { display: block; font-size: 0.84rem; margin-top: 12px; font-weight: 650; }
+.f6-control { background: var(--color-surface); border: 1px solid var(--color-blue); border-radius: 8px; color: var(--color-ink); display: block; margin-top: 5px; min-height: 44px; padding: 8px 10px; width: 100%; }
+.f6-check { align-items: center; display: flex; font-size: 0.86rem; gap: 8px; margin-top: 14px; }
+.f6-submit, .f6-retire-btn { border-radius: 8px; font-size: 0.84rem; font-weight: 700; min-height: 44px; padding: 8px 12px; }
+.f6-submit { background: var(--color-navy); border: 1px solid var(--color-blue); color: #fff; margin-top: 16px; }
+.f6-jump { align-items: center; display: inline-flex; margin-top: 0; text-decoration: none; }
+.f6-submit:disabled, .f6-retire-btn:disabled { opacity: 0.55; }
+.f6-retire-btn { background: transparent; border: 1px solid var(--color-line); color: var(--color-danger); }
+.f6-retire-btn:hover:not(:disabled) { background: var(--color-accent-soft); }
+.f6-table { border-collapse: collapse; font-size: 0.85rem; min-width: 650px; width: 100%; }
+.f6-table th, .f6-table td { border-bottom: 1px solid var(--color-line); padding: 9px 10px; text-align: left; }
+.f6-table th { background: var(--color-highlight-soft); color: var(--color-ink); font-size: 0.75rem; }
+.f6-table td:first-child { font-weight: 700; }
+.f6-table tbody tr:hover { background: var(--color-canvas); }
+.f6-status { background: var(--color-highlight-soft); border-radius: 999px; display: inline-block; padding: 4px 8px; text-transform: capitalize; white-space: nowrap; }
+.f6-status.AVAILABLE { color: var(--color-success); }
+.f6-status.RETIRED { color: var(--color-muted); }
+.f6-status.ON_LOAN { background: var(--color-accent-soft); }
+@media (max-width: 700px) { .f6-forms { grid-template-columns: 1fr; } }

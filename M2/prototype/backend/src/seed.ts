@@ -30,7 +30,10 @@ const daysFromNow = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
 async function run() {
-  const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
+  const app = await NestFactory.createApplicationContext(AppModule, {
+    logger: ['error', 'warn'],
+    abortOnError: false,
+  });
 
   try {
     const users = app.get(UsersService);
@@ -109,6 +112,10 @@ async function run() {
       { name: 'MakerLoan Demo Microphone Kit', category: 'Audio equipment', canLeaveMakerspace: true, requiresSafetyBriefing: false, location: 'Media cabinet' },
       { name: 'MakerLoan Demo Soldering Station', category: 'Electronics tool', canLeaveMakerspace: false, requiresSafetyBriefing: true, location: 'Electronics bench 1' },
       { name: 'MakerLoan Demo 3D Printer', category: 'Fabrication machine', canLeaveMakerspace: false, requiresSafetyBriefing: false, location: 'Fabrication room' },
+      { name: 'Digital Caliper', category: 'Measuring instrument', canLeaveMakerspace: true, requiresSafetyBriefing: false, location: 'Metrology drawer' },
+      { name: 'USB Logic Analyzer', category: 'Measuring instrument', canLeaveMakerspace: true, requiresSafetyBriefing: false, location: 'Electronics shelf B' },
+      { name: 'Hot Air Rework Station', category: 'Electronics tool', canLeaveMakerspace: false, requiresSafetyBriefing: true, location: 'Electronics bench 3' },
+      { name: 'Portable Tripod', category: 'Camera accessory', canLeaveMakerspace: true, requiresSafetyBriefing: false, location: 'Media cabinet' },
       { name: 'MakerLoan Demo Retired Camera', category: 'Camera', canLeaveMakerspace: true, requiresSafetyBriefing: false, location: 'Retired equipment shelf', status: EquipmentStatus.RETIRED },
     ];
     const catalog = new Map<string, EquipmentDocument>();
@@ -154,10 +161,6 @@ async function run() {
         conditionOut: EquipmentCondition.GOOD,
         status: LoanStatus.ACTIVE,
       });
-    } else if (activeLoan.status === LoanStatus.ACTIVE && activeLoan.dueDate <= new Date()) {
-      activeLoan.dueDate = daysFromNow(5);
-      activeLoan.checkedOutAt = daysAgo(2);
-      await activeLoan.save();
     }
 
     if (activeLoan.status === LoanStatus.ACTIVE) {
@@ -181,12 +184,23 @@ async function run() {
       }
     }
 
+    const fulfilledReservationId = fixtureId('reservation-fulfilled-electronics');
+    const fulfilledReservation = await reservations.findById(fulfilledReservationId).exec()
+      ?? await reservations.create({
+        _id: fulfilledReservationId,
+        equipment: electronicsKit._id,
+        borrower: certifiedBorrower._id,
+        reservedFor: utcDayOffset(-18),
+        status: ReservationStatus.FULFILLED,
+      });
+
     const returnedLoans = [
       {
         key: 'loan-returned-electronics',
         equipment: electronicsKit,
         borrower: certifiedBorrower,
-        checkedOutDaysAgo: 18,
+        reservation: fulfilledReservation._id,
+        checkedOutAt: new Date(fulfilledReservation.reservedFor.getTime() + 12 * 60 * 60 * 1000),
         dueDaysAgo: 11,
         returnedDaysAgo: 10,
       },
@@ -194,7 +208,7 @@ async function run() {
         key: 'loan-returned-camera',
         equipment: camera,
         borrower: lecturer,
-        checkedOutDaysAgo: 9,
+        checkedOutAt: daysAgo(9),
         dueDaysAgo: 4,
         returnedDaysAgo: 3,
       },
@@ -208,7 +222,8 @@ async function run() {
           equipment: fixture.equipment._id,
           borrower: fixture.borrower._id,
           issuedBy: desk._id,
-          checkedOutAt: daysAgo(fixture.checkedOutDaysAgo),
+          reservation: fixture.reservation,
+          checkedOutAt: fixture.checkedOutAt,
           dueDate: daysAgo(fixture.dueDaysAgo),
           returnedAt: daysAgo(fixture.returnedDaysAgo),
           receivedBy: desk._id,
@@ -220,8 +235,10 @@ async function run() {
     }
 
     const reservationsToSeed = [
-      { key: 'reservation-today-camera', equipment: camera, borrower: student, dayOffset: 0 },
-      { key: 'reservation-future-microphone', equipment: microphoneKit, borrower: certifiedBorrower, dayOffset: 3 },
+      { key: 'reservation-today-camera', equipment: camera, borrower: student, dayOffset: 0, status: ReservationStatus.ACTIVE },
+      { key: 'reservation-tomorrow-caliper', equipment: getItem('Digital Caliper'), borrower: student, dayOffset: 1, status: ReservationStatus.ACTIVE },
+      { key: 'reservation-cancelled-tripod', equipment: getItem('Portable Tripod'), borrower: student, dayOffset: -2, status: ReservationStatus.CANCELLED },
+      { key: 'reservation-future-microphone', equipment: microphoneKit, borrower: certifiedBorrower, dayOffset: 3, status: ReservationStatus.ACTIVE },
     ];
 
     for (const fixture of reservationsToSeed) {
@@ -233,7 +250,7 @@ async function run() {
           equipment: fixture.equipment._id,
           borrower: fixture.borrower._id,
           reservedFor: utcDayOffset(fixture.dayOffset),
-          status: ReservationStatus.ACTIVE,
+          status: fixture.status,
         });
       } else if (
         reservation.status === ReservationStatus.ACTIVE &&

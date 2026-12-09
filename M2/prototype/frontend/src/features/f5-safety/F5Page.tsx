@@ -78,7 +78,7 @@ export default function F5Page() {
   if (!canRecord) {
     return (
       <main className="safety-page">
-        <header className="safety-header"><h1>Safety briefings</h1></header>
+        <header className="safety-header"><span className="safety-eyebrow">MAKERLOAN · F5</span><h1>Safety briefing verification</h1></header>
         <div className="safety-notice" role="status">Briefing records are available to desk assistants, managers, and safety officers.</div>
       </main>
     );
@@ -87,7 +87,7 @@ export default function F5Page() {
   return (
     <main className="safety-page">
       <header className="safety-header">
-        <div><h1>Safety briefings</h1></div>
+        <div><span className="safety-eyebrow">MAKERLOAN · F5</span><h1>Safety briefing verification</h1></div>
         <span className="safety-role">{user?.role?.replaceAll('_', ' ')}</span>
       </header>
       <p className="safety-intro">Keep briefing records up to date so the desk can verify training before lending safety-relevant equipment.</p>

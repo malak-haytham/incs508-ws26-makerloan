@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { UpdateStatusDto } from './dto/update-status.dto';
-import { Equipment, EquipmentStatus } from '../../equipment/schemas/equipment.schema';
+import { Equipment } from '../../equipment/schemas/equipment.schema';
 
 @Injectable()
 export class F3StatusTrackingService {
@@ -10,9 +10,8 @@ export class F3StatusTrackingService {
     @InjectModel(Equipment.name) private equipmentModel: Model<Equipment>,
   ) {}
 
-  async getAllEquipment(includeRetired = false) {
-    const filter = includeRetired ? {} : { status: { $ne: EquipmentStatus.RETIRED } };
-    return this.equipmentModel.find(filter).sort({ name: 1 }).exec();
+  async getAllEquipment() {
+    return this.equipmentModel.find().exec();
   }
 
   // R07: View current status and physical location
@@ -34,8 +33,8 @@ export class F3StatusTrackingService {
   // R08 & R09: Update status/location
   async updateStatus(equipmentId: string, dto: UpdateStatusDto, userId: string) {
     const item = await this.equipmentModel
-      .findOneAndUpdate(
-        { _id: equipmentId, status: { $ne: EquipmentStatus.RETIRED } },
+      .findByIdAndUpdate(
+        equipmentId,
         { 
           status: dto.status, 
           location: dto.location,
@@ -48,8 +47,7 @@ export class F3StatusTrackingService {
     if (!item) throw new NotFoundException('Equipment not found');
     
     return { 
-      id: item._id,
-      name: item.name,
+      id: item._id, 
       status: item.status, 
       location: item.location,
       lastModifiedBy: item.lastModifiedBy, // The staff ID

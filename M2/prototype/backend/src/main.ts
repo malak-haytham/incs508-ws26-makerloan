@@ -18,18 +18,12 @@ async function bootstrap() {
 
   const doc = new DocumentBuilder()
     .setTitle('MakerLoan API')
-    .setDescription('Milestone 2. Requirement IDs appear in endpoint descriptions.')
-    .setVersion('2.0')
+    .setDescription('Milestone 1 — requirement IDs R01–R15 appear in endpoint descriptions.')
+    .setVersion('1.0')
     .addCookieAuth('access_token', { type: 'apiKey', in: 'cookie', name: 'access_token' })
     .build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, doc));
 
-  const port = config.get('PORT', 3000);
-  const host = config.get<string>('HOST');
-  if (host) {
-    await app.listen(port, host);
-  } else {
-    await app.listen(port);
-  }
+  await app.listen(config.get('PORT', 3000));
 }
 bootstrap();

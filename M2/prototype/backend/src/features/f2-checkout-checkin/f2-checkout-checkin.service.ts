@@ -105,12 +105,7 @@ export class F2CheckoutCheckinService {
     // Atomic update so two desks cannot check out the same item.
     const updated = await this.equipment.findOneAndUpdate(
       { _id: item._id, status: { $in: [EquipmentStatus.AVAILABLE, EquipmentStatus.RESERVED] } },
-      {
-        status: EquipmentStatus.ON_LOAN,
-        currentHolder: borrower._id,
-        location: 'With borrower',
-        lastModifiedBy: actor._id,
-      },
+      { status: EquipmentStatus.ON_LOAN, currentHolder: borrower._id, location: 'With borrower' },
     );
     if (!updated) throw new ConflictException('Item is no longer available');
 
@@ -168,7 +163,6 @@ export class F2CheckoutCheckinService {
       condition: dto.condition,
       currentHolder: null,
       location: 'Makerspace shelf',
-      lastModifiedBy: actor._id,
     });
 
     await this.audit.log({

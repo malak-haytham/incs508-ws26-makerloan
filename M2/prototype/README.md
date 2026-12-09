@@ -1,6 +1,6 @@
 # MakerLoan — Prototype
 
-The Milestone 2 prototype demonstrates availability and reservations, the loan desk, tracking, safety briefings, and equipment catalog management. Requirements and acceptance criteria are in [the SRS](../SRS.md).
+A working prototype of MakerLoan for Milestone 1. It demonstrates the five selected features (F1–F5) and the requirements R01–R15 from the SRS (`../SRS.md`).
 
 - `backend/` — NestJS + Mongoose API with Swagger documentation
 - `frontend/` — React + Vite web app
@@ -21,7 +21,7 @@ npm run seed             # synthetic users, catalog, loans, audit events and not
 npm run start:dev        # API: http://localhost:3000/api  Swagger: http://localhost:3000/api/docs
 ```
 
-The seed is additive and repeatable: it does not clear collections. It creates fictional demo users, varied equipment (including in-house, safety-required, and retired items), safety briefings, current/future reservations, active/returned loan examples, matching audit history, and an example safety-block notification. Do not run it against the shared database.
+The seed is additive and repeatable: it does not clear collections. It creates fictional demo users, varied equipment (including in-house, safety-required, and retired items), safety briefings, current/future reservations, active/returned loan examples, matching audit history, and example safety/overdue notifications. Do not run it against the shared database.
 
 **2. Frontend** (in a second terminal; see [`frontend/README.md`](frontend/README.md))
 ```bash
@@ -48,15 +48,6 @@ Use `npm ci` rather than `npm install`: `npm install` can rewrite `package-lock.
 
 Backend only: log in via **Auth → POST /api/auth/login** in Swagger; the session cookie is then sent with every request.
 
-## Seeded test cases
-
-- **Availability and reservations.** The Demo Camera Kit is reserved today for Sara Student. The Digital Caliper has a reservation for tomorrow under the same account. The Portable Tripod has a cancelled reservation, and Cem Certified has a fulfilled reservation linked to a returned electronics-kit loan. The Demo Laptop shows as checked out.
-- **Loan desk and tracking.** Check out the Demo Camera Kit to a different borrower to verify the reservation conflict, then to Sara to fulfill it. Verify the holder and location in Item tracking. Return it with condition Damaged and a note and confirm it leaves the active loans list. The Jigsaw is an in-house-only checkout rejection case.
-- **Safety.** Try issuing the Cordless Drill to Stefan Staff before and after recording a briefing as the safety officer. Cem Certified and Lea Hoffmann have existing briefings. Borrower accounts cannot access the safety records.
-- **Catalog.** The retired camera is visible in the catalog and hidden from availability, the default tracking list, and checkout. In Item tracking, use **Include retired equipment** to inspect its status and location. Sign in as a desk assistant or manager to add, edit and retire a test item. Verify each change with the catalog's five-second availability check. Borrower and safety officer accounts are denied catalog writes.
-
-The login page's **Demo accounts** selector can fill any seeded account. Use a fresh database name when repeating tests that change fixture state, such as fulfilling a reservation or certifying a borrower.
-
 ## Features
 
 | Feature | Backend folder | Frontend folder | Owner | Requirements |
@@ -65,14 +56,13 @@ The login page's **Demo accounts** selector can fill any seeded account. Use a f
 | F2 Check-out and check-in at the desk | `backend/src/features/f2-checkout-checkin` | `frontend/src/features/f2-checkout-checkin` | Renad Hesham | R04–R06 |
 | F3 Item status and location tracking | `backend/src/features/f3-status-tracking` | `frontend/src/features/f3-status-tracking` | Arwa Ismail | R07–R09 |
 | F4 Overdue handling (deleted in Milestone 2; code removed) | none | none | Mohamed Amro | R10–R12 (deleted) |
-| F6 Equipment catalog | `backend/src/features/f6-equipment-catalog` | `frontend/src/features/f6-equipment-catalog` | Team | R16–R20 |
 | F5 Safety briefing verification | `backend/src/features/f5-safety` | `frontend/src/features/f5-safety` | Marwan Abdelaal | R13–R15 |
 
 ## Demo walkthrough (full loan lifecycle)
 
 About 10 minutes. Start the backend and frontend, open http://localhost:5173 and keep Swagger (http://localhost:3000/api/docs) in a second tab. The sidebar shows each role only the pages it can use.
 
-**Before you start:** pick a take-home item that shows **Available** in step 1 (for example *Arduino Starter Kit*). Use a freshly seeded local demo database for predictable starting states.
+**Before you start:** pick a take-home item that shows **Available** in step 1 (for example *Arduino Starter Kit*). The demo database is shared, so items another member is testing may show as Checked Out.
 
 | # | Who logs in | Page | Do this | What you should see | Req. |
 |---|---|---|---|---|---|
@@ -88,7 +78,7 @@ About 10 minutes. Start the backend and frontend, open http://localhost:5173 and
 
 **Access checks (any time):** as `student@`, the Desk, Tracking, Safety and Equipment catalog pages are hidden, and calling their endpoints in Swagger returns 403; logged out, they return 401.
 
-**Clean-up:** check in every loan you created and cancel test reservations, if you want to keep using the same local demo database.
+**Clean-up:** check in every loan you created and cancel test reservations, so the shared database stays usable for the next person.
 
 ## Traceability: requirements ↔ prototype
 
@@ -111,24 +101,8 @@ Types follow the SRS (`../SRS.md`): FR = functional, NFR = non-functional, C = c
 | R13 | F5 | FR | `POST /api/safety/briefings` | Safety briefings: record briefing form and history |
 | R14 | F5 | FR | `POST /api/loans/checkout` (safety gate), `GET /api/safety/status/:borrowerId` | Check-out & check-in; Safety briefings |
 | R15 | F5 | NFR | `GET /api/safety/borrowers`, `GET /api/safety/briefings`, `GET /api/safety/status/:borrowerId`, `POST /api/safety/briefings` (role guards) | Safety briefings |
-| R16 | F6 | FR | `POST /api/catalog` | Equipment catalog: Add equipment |
-| R17 | F6 | FR | `PATCH /api/catalog/:id` | Equipment catalog: Edit equipment form |
-| R18 | F6 | FR | `PATCH /api/catalog/:id/retire` | Equipment catalog: Retire |
-| R19 | F6 | NFR | Role guards on catalog writes | Equipment catalog is available to desk assistants and managers |
+| R17 | F6 | FR | `PATCH /api/catalog/:id` | Equipment catalog: "Edit an item (R17)" form |
 | R20 | F6 | NFR | `GET /api/availability` (catalog changes appear in search results within 5 seconds) | Equipment catalog: Add, Edit and Retire actions; Availability & reservations: timing line under the search form |
-
-## Browser acceptance results
-
-The December 9, 2026 pass ran in Chromium against a fresh local MongoDB seed. Browser actions exercised the workflows below. API assertions checked authorization responses and persisted fields that the screens do not display.
-
-- **Accounts and permissions.** All seven demo accounts signed in with the expected role. The suite checked 28 protected role and page combinations, navigation visibility, direct URL access, invalid credentials, and sign-out.
-- **R01–R03.** Verified partial case-insensitive name search, exact category search, use and availability filters, future-date validation, reservation history, cancellation, and same-slot conflicts. Two simultaneous submissions produced one HTTP 201 and one HTTP 409. The seven-item catalogue benchmark returned and displayed 30 of 30 searches within two seconds, with a maximum observed time of 63 ms. The larger seeded catalogue also passed 30 of 30 searches.
-- **R04–R09.** Verified checkout, the active loans list, reservation fulfillment, all three return conditions, and duplicate-return rejection. Tracking showed status and location after both loan actions within five seconds. The checkout, return, and manual tracking changes recorded the responsible staff member and timestamp.
-- **R13–R15.** Verified that recording a briefing saves the borrower, recorder, and time and enables a previously blocked checkout. Borrower accounts received HTTP 403 for reading or recording briefing data.
-- **R16–R20.** Verified add, edit, retire, cancelled retirement, catalog write guards, and the five-second availability verification after each catalog change. Retired items were excluded from availability and rejected for reservation and checkout. Desk staff could inspect retired status and location using the tracking filter.
-- **Responsive UI.** Checked all six workspace routes at 393 px, the mobile navigation drawer, and theme persistence. The suite observed zero uncaught page errors.
-
-These results are for a local prototype and its demo fixtures. R10–R12 were deleted in the Milestone 2 SRS.
 
 ## Notes
 - Never commit `.env` files; they contain database credentials.

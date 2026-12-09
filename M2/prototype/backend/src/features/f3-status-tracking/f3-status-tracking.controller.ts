@@ -1,5 +1,5 @@
-import { Controller, Get, Patch, Param, Body, Query } from '@nestjs/common';
-import { ApiCookieAuth, ApiTags, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { Controller, Get, Patch, Param, Body } from '@nestjs/common';
+import { ApiCookieAuth, ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { F3StatusTrackingService } from './f3-status-tracking.service';
 import { UpdateStatusDto } from './dto/update-status.dto';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -15,12 +15,11 @@ export class F3StatusTrackingController {
   // R07: Only desk staff and managers can view the list
   @Get('all')
   @Roles(Role.DESK_ASSISTANT, Role.MANAGER) 
-  @ApiOperation({ summary: 'List equipment for tracking' })
-  @ApiQuery({ name: 'includeRetired', required: false, type: Boolean })
+  @ApiOperation({ summary: 'Get all equipment for dropdown' })
   @ApiResponse({ status: 200, description: 'Returns a list of all equipment.' })
   @ApiResponse({ status: 403, description: 'Forbidden.' })
-  getAll(@Query('includeRetired') includeRetired?: string) {
-    return this.service.getAllEquipment(includeRetired === 'true');
+  getAll() {
+    return this.service.getAllEquipment();
   }
 
   // R07: Only desk staff and managers can view specific items

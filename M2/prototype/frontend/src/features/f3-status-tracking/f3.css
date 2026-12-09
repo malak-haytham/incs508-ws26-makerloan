@@ -20,3 +20,5 @@ html[data-theme='dark'] .f3-form h2 { color: #e7edf6; }
 @media (hover: hover) and (pointer: fine) {
   .f3-submit:hover:not(:disabled) { background: var(--color-slate); }
 }
+
+.f3-retired-filter { align-items: center; display: inline-flex; font-size: 0.86rem; gap: 8px; min-height: 40px; }

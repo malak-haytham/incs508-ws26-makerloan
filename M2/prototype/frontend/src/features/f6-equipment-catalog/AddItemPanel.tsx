@@ -43,8 +43,8 @@ export default function AddItemPanel({ onChanged }: Props) {
   };
 
   return (
-    <section className="f6-card" data-req="R16">
-      <h2>Add an item (R16)</h2>
+    <section className="f6-card" id="catalog-add" data-req="R16">
+      <h2>Add equipment</h2>
       {error && <p className="f6-error" role="alert">{error}</p>}
       <form className="f6-form" onSubmit={handleSubmit}>
         <label className="f6-label" htmlFor="f6-add-name">Name</label>

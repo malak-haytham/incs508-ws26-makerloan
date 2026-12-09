@@ -12,6 +12,10 @@ const waitBeforeSearchRetry = (delayMs: number) =>
 
 export default function F6Page() {
   const [items, setItems] = useState<CatalogItem[]>([]);
+  const [query, setQuery] = useState('');
+  const search = query.trim().toLowerCase();
+  const visibleItems = items.filter(({ name, category }) => `${name} ${category}`.toLowerCase().includes(search));
+  const [retiringId, setRetiringId] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [timingEvidence, setTimingEvidence] = useState(
@@ -94,19 +98,28 @@ export default function F6Page() {
       return;
     }
     
+    setRetiringId(id);
     try {
       const response = await api.patch<CatalogItem>(`/catalog/${id}/retire`);
       await loadItems(response.data);
     } catch (requestError) {
       setError(errorMessage(requestError));
+    } finally {
+      setRetiringId('');
     }
   };
 
   return (
     <main className="f6-page">
-      <section className="f6-card">
-        <p className="f6-eyebrow">F6 · R16</p>
-        <h1>Equipment catalog</h1>
+      <header className="workspace-heading">
+        <div><h1>Equipment catalog</h1><p>Maintain the inventory shown to borrowers and desk staff.</p></div>
+        <a className="f6-submit f6-jump" href="#catalog-add">Add equipment</a>
+      </header>
+      <section className="f6-card" aria-labelledby="catalog-inventory">
+        <div className="f6-toolbar">
+          <h2 id="catalog-inventory">Inventory <span aria-live="polite">{search ? `${visibleItems.length} of ${items.length}` : items.length}</span></h2>
+          <input className="f6-control" type="search" aria-label="Filter catalog" placeholder="Filter by name or category" value={query} onChange={(event) => setQuery(event.target.value)} />
+        </div>
         {error && <p className="f6-error" role="alert">{error}</p>}
         <p className={`f6-timing ${timingState}`} aria-live="polite" data-req="R20">
           {timingEvidence}
@@ -114,45 +127,55 @@ export default function F6Page() {
         {loading ? (
           <p className="f6-muted" role="status">Loading items…</p>
         ) : (
-          <table className="f6-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Take-home</th>
-                <th>Safety briefing</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item._id}>
-                  <td>{item.name}</td>
-                  <td>{item.category}</td>
-                  <td>{item.canLeaveMakerspace ? 'Yes' : 'In-house only'}</td>
-                  <td>{item.requiresSafetyBriefing ? 'Required' : 'No'}</td>
-                  <td>{item.status}</td>
-                  <td>
-                    {/* R18 (Arwa): Retire Button */}
-                    {item.status !== 'RETIRED' && (
-                      <button
-                        onClick={() => handleRetire(item._id)}
-                        className="f6-retire-btn"
-                      >
-                        Retire
-                      </button>
-                    )}
-                  </td>
+          <div className="table-scroll" role="region" aria-label="Equipment inventory" tabIndex={0}>
+            <table className="f6-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Take-home</th>
+                  <th>Safety briefing</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {visibleItems.map((item) => (
+                  <tr key={item._id}>
+                    <td>{item.name}</td>
+                    <td>{item.category}</td>
+                    <td>{item.canLeaveMakerspace ? 'Yes' : 'In-house only'}</td>
+                    <td>{item.requiresSafetyBriefing ? 'Required' : 'No'}</td>
+                    <td><span className={`f6-status ${item.status}`}>{item.status.toLowerCase().replaceAll('_', ' ')}</span></td>
+                    <td>
+                      {/* R18 (Arwa): Retire Button */}
+                      {item.status === 'ON_LOAN' && <span className="f6-muted">Check in first</span>}
+                      {item.status !== 'RETIRED' && item.status !== 'ON_LOAN' && (
+                        <button
+                          onClick={() => handleRetire(item._id)}
+                          type="button"
+                          className="f6-retire-btn"
+                          data-req="R18"
+                          disabled={retiringId !== ''}
+                          aria-label={`Retire ${item.name}`}
+                        >
+                          {retiringId === item._id ? 'Retiring…' : 'Retire'}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                {visibleItems.length === 0 && <tr><td colSpan={6}>No matching equipment.</td></tr>}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 
-      <AddItemPanel onChanged={loadItems} />
-      <EditItemPanel items={items} onChanged={loadItems} /> {/* R17 (Renad) */}
+      <div className="f6-forms">
+        <AddItemPanel onChanged={loadItems} />
+        <EditItemPanel items={items} onChanged={loadItems} />
+      </div>
     </main>
   );
 }

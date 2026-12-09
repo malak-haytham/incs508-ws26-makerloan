@@ -63,3 +63,13 @@
   .login-form-heading h2 { font-size: 1.65rem; }
   .login-copyright { padding-top: 38px; }
 }
+
+.login-brand-message h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
+.login-demo-note { display: block; color: var(--color-ink); }
+.login-demo-note summary { cursor: pointer; font-size: 0.85rem; font-weight: 700; padding: 8px 0; }
+.login-demo-controls { align-items: center; display: grid; gap: 8px; grid-template-columns: 1fr auto; margin-top: 8px; }
+.login-demo-controls label { font-size: 0.8rem; grid-column: 1 / -1; }
+.login-demo-controls select, .login-demo-controls button { background: var(--color-surface); border: 1px solid var(--color-blue); border-radius: 7px; color: var(--color-ink); font-size: 0.8rem; min-height: 44px; min-width: 0; padding: 6px 8px; }
+
+.login-brand-panel { background: linear-gradient(155deg, #151d36 8%, rgb(21 29 54 / 92%) 32%, rgb(21 29 54 / 22%) 95%), url('/makerspace-workbench.jpg') 70% center / cover; }
+.login-brand-message { margin: clamp(60px, 15vh, 180px) 0 auto; }

@@ -51,10 +51,11 @@ export class F6EquipmentCatalogController {
     description: 'R18: Removes an item from the catalog so it cannot be reserved or checked out.',
   })
   @ApiResponse({ status: 200, description: 'Item retired successfully.' })
+  @ApiResponse({ status: 409, description: 'The item must be checked in before it can be retired.' })
   @ApiResponse({ status: 403, description: 'R19: only desk assistants and the manager may use the catalog; other roles get 403.' })
   @ApiResponse({ status: 404, description: 'Equipment not found.' })
-  retireItem(@Param('id') id: string) {
-    return this.service.retireItem(id);
+  retireItem(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.service.retireItem(id, user._id || user.id);
   }
 
   // R17 (Renad): edit an existing item

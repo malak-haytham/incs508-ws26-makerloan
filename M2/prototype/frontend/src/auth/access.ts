@@ -7,7 +7,6 @@ import type { Role } from '../api/types';
 export const ROUTE_ROLES: Record<string, Role[] | undefined> = {
   '/desk': ['DESK_ASSISTANT', 'MANAGER'],
   '/tracking': ['DESK_ASSISTANT', 'MANAGER'],
-  '/overdue': ['DESK_ASSISTANT', 'MANAGER'],
   '/safety': ['DESK_ASSISTANT', 'MANAGER', 'SAFETY_OFFICER'],
   '/catalog': ['DESK_ASSISTANT', 'MANAGER'],
 };

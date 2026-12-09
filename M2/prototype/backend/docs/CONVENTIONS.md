@@ -6,7 +6,6 @@
 | `src/features/f1-…` | Member 1 (R01–R03) | Availability search + reservations |
 | `src/features/f2-…` | Member 2 (R04–R06) | Check-out / check-in |
 | `src/features/f3-…` | Member 3 (R07–R09) | Item status & location tracking |
-| `src/features/f4-…` | Member 4 (R10–R12) | Overdue handling |
 | `src/features/f5-…` | Member 5 (R13–R15) | Safety briefing verification |
 | `src/{auth,users,audit,notifications,common,equipment,loans,reservations,safety,domain.module.ts}` | Shared / lead | Change via PR, tell the team |
 
@@ -17,7 +16,7 @@ Stay inside your feature folder. If you need a shared schema field, ask the lead
 - Global `RolesGuard` — use `@Roles(Role.DESK_ASSISTANT, …)`.
 - `@CurrentUser()` gives the DB user document.
 - `AllExceptionsFilter` — all errors are `{statusCode,message,error,timestamp,path}`.
-- `AuditService.log()` (call on every check-out/check-in), `NotificationsService.notify()` (overdue events, safety-briefing failures). Both are global — just inject.
+- `AuditService.log()` (call on every check-out/check-in), `NotificationsService.notify()` (safety-briefing failures). Both are global — just inject.
 - All Mongoose models are registered in `DomainModule` — inject with `@InjectModel(Equipment.name)`.
 - Business rule: check-out must reject if `equipment.requiresSafetyBriefing && !borrower.safetyCertified` (and call `notify`). F2 owns the call site, F5 owns the rule/recording.
 

@@ -7,7 +7,6 @@ export type LoanDocument = HydratedDocument<Loan>;
 export enum LoanStatus {
   ACTIVE = 'ACTIVE',
   RETURNED = 'RETURNED',
-  OVERDUE = 'OVERDUE',
 }
 
 @Schema({ timestamps: true })
@@ -24,7 +23,5 @@ export class Loan {
   @Prop({ enum: EquipmentCondition }) conditionIn?: EquipmentCondition;
   @Prop() conditionNotes?: string;
   @Prop({ enum: LoanStatus, default: LoanStatus.ACTIVE }) status: LoanStatus;
-  /** F4: set when an overdue reminder was sent. */
-  @Prop({ type: Date }) lastReminderAt?: Date;
 }
 export const LoanSchema = SchemaFactory.createForClass(Loan);

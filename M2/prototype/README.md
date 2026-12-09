@@ -55,7 +55,7 @@ Backend only: log in via **Auth → POST /api/auth/login** in Swagger; the sessi
 | F1 Availability search and reservations | `backend/src/features/f1-availability-reservations` | `frontend/src/features/f1-availability-reservations` | Malak Haytham | R01–R03 |
 | F2 Check-out and check-in at the desk | `backend/src/features/f2-checkout-checkin` | `frontend/src/features/f2-checkout-checkin` | Renad Hesham | R04–R06 |
 | F3 Item status and location tracking | `backend/src/features/f3-status-tracking` | `frontend/src/features/f3-status-tracking` | Arwa Ismail | R07–R09 |
-| F4 Overdue handling | `backend/src/features/f4-overdue` | `frontend/src/features/f4-overdue` | Mohamed Amro | R10–R12 |
+| F4 Overdue handling (deleted in Milestone 2; code removed) | none | none | Mohamed Amro | R10–R12 (deleted) |
 | F5 Safety briefing verification | `backend/src/features/f5-safety` | `frontend/src/features/f5-safety` | Marwan Abdelaal | R13–R15 |
 
 ## Demo walkthrough (full loan lifecycle)
@@ -70,14 +70,13 @@ About 10 minutes. Start the backend and frontend, open http://localhost:5173 and
 | 2 | `student@giu-uni.de` | Availability & reservations | Reserve the chosen item for **tomorrow**; try today's date; open "My reservations" | Tomorrow is accepted; today is refused (400); the reservation is listed and can be cancelled | R02 |
 | 3 | `desk@giu-uni.de` | Check-out & check-in | Check out a safety item (*Cordless Drill*) to **Stefan Staff** (`staff@`) | Refused: "Borrower has no valid safety briefing for this item" (403) | R14 |
 | 4 | `safety@giu-uni.de` | Safety briefings | Look up Stefan Staff's status and the briefing history; (optional) use "Log a completed briefing" for him | Status *not certified*; a recorded briefing stores borrower, staff member and time, and certifies him | R13, R15 |
-| 5 | `desk@giu-uni.de` | Check-out & check-in | Check out the chosen item to Sara Student (`student@`). For the overdue step use Swagger **POST /api/loans/checkout** with a `dueDate` about one minute ahead (the page only offers whole days) | Loan created; it appears under "Items currently out" with borrower and due date. In-house items (e.g. *Jigsaw*) are refused | R04, R06 |
+| 5 | `desk@giu-uni.de` | Check-out & check-in | Check out the chosen item to Sara Student (`student@`). | Loan created; it appears under "Items currently out" with borrower and due date. In-house items (e.g. *Jigsaw*) are refused | R04, R06 |
 | 6 | `desk@giu-uni.de` | Item tracking | Select the item | Status **ON_LOAN**, location "With borrower", current holder = Sara Student | R07, R08 |
-| 7 | `desk@giu-uni.de` | Overdue loans | Wait until the due time has passed (the job runs every minute) or press **Run overdue check now** | The loan is listed as **OVERDUE** with the flag time, **EMAIL** to `student@giu-uni.de`, the reminder time and the delay (≤ 15 min). The "R11 this month" card shows the percentage. The Desk page shows an **OVERDUE** badge on the same loan | R10, R11, R12 |
-| 8 | `desk@giu-uni.de` | Check-out & check-in | Check the item in, condition *Good* | Loan returned; it leaves "Items currently out" and the Overdue page | R05 |
-| 9 | `desk@giu-uni.de` | Item tracking | Select the item again; optionally change its location (e.g. "Shelf A") | Status **AVAILABLE**, location "Makerspace shelf"; an update stores who changed it | R07, R09 |
-| 10 | `student@giu-uni.de` | Availability & reservations | Search again; cancel the reservation from step 2 | The item is Available again; the reservation is cancelled | R01, R02 |
+| 7 | `desk@giu-uni.de` | Check-out & check-in | Check the item in, condition *Good* | Loan returned; it leaves "Items currently out" | R05 |
+| 8 | `desk@giu-uni.de` | Item tracking | Select the item again; optionally change its location (e.g. "Shelf A") | Status **AVAILABLE**, location "Makerspace shelf"; an update stores who changed it | R07, R09 |
+| 9 | `student@giu-uni.de` | Availability & reservations | Search again; cancel the reservation from step 2 | The item is Available again; the reservation is cancelled | R01, R02 |
 
-**Access checks (any time):** as `student@`, the Desk, Tracking, Overdue and Safety pages are hidden, and calling their endpoints in Swagger returns 403; logged out, they return 401.
+**Access checks (any time):** as `student@`, the Desk, Tracking, Safety and Equipment catalog pages are hidden, and calling their endpoints in Swagger returns 403; logged out, they return 401.
 
 **Clean-up:** check in every loan you created and cancel test reservations, so the shared database stays usable for the next person.
 
@@ -96,14 +95,14 @@ Types follow the SRS (`../SRS.md`): FR = functional, NFR = non-functional, C = c
 | R07 | F3 | FR | `GET /api/tracking/all`, `GET /api/tracking/:id` | Item tracking |
 | R08 | F3 | NFR | `POST /api/loans/checkout` and `POST /api/loans/:id/checkin` (they update the item's status and location); result visible in `GET /api/tracking/:id` | Check-out & check-in page; Item tracking shows the updated status and location |
 | R09 | F3 | FR | `PATCH /api/tracking/:id` | Item tracking: update form |
-| R10 | F4 | FR | Every-minute job and `POST /api/overdue/run` (flag); `GET /api/overdue`; status OVERDUE in `GET /api/loans/active` | Overdue loans page; OVERDUE badge in the desk table |
-| R11 | F4 | NFR | Same job sends the first reminder; `GET /api/overdue/timeliness` | Overdue loans page: "Reminder sent", "Delay" and "R11 this month" |
-| R12 | F4 | C | Email is the only reminder channel, sent to the borrower's university address (simulated); `GET /api/overdue` | Overdue loans page: "Reminder sent to" column |
+| R10 (deleted) | F4 | FR | Removed in Milestone 2 together with F4 | None |
+| R11 (deleted) | F4 | NFR | Removed in Milestone 2 together with F4 | None |
+| R12 (deleted) | F4 | C | Removed in Milestone 2 together with F4 | None |
 | R13 | F5 | FR | `POST /api/safety/briefings` | Safety briefings: record briefing form and history |
 | R14 | F5 | FR | `POST /api/loans/checkout` (safety gate), `GET /api/safety/status/:borrowerId` | Check-out & check-in; Safety briefings |
 | R15 | F5 | NFR | `GET /api/safety/borrowers`, `GET /api/safety/briefings`, `GET /api/safety/status/:borrowerId`, `POST /api/safety/briefings` (role guards) | Safety briefings |
 
 ## Notes
 - Never commit `.env` files; they contain database credentials.
-- Work on your own branch and open a pull request into `Itr1`.
+- Work on your own branch and open a pull request into `Itr2`.
 - AI-assisted work is logged in `../../AI-USE.md`.

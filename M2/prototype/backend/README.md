@@ -51,13 +51,12 @@ src/
     f1-availability-reservations/      R01–R03
     f2-checkout-checkin/               R04–R06
     f3-status-tracking/                R07–R09
-    f4-overdue/                        R10–R12
     f5-safety/                         R13–R15
 ```
 Read [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) before writing code. Key points:
 - All routes are protected by default; use `@Public()` to opt out and `@Roles()` to restrict by role.
 - Errors have the shape `{ statusCode, message, error, timestamp, path }`.
-- Check-out and check-in call `AuditService.log()`; overdue events and safety-briefing failures call `NotificationsService.notify()`.
+- Check-out and check-in call `AuditService.log()`; safety-briefing failures call `NotificationsService.notify()`.
 - Check-out is blocked when the item requires a safety briefing and the borrower's `safetyCertified` is false.
 - Every endpoint documents its requirement ID (R01–R15) in its Swagger description.
 

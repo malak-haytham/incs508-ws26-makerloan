@@ -49,7 +49,6 @@ src/
     f1-availability-reservations/   F1Page.tsx   (R01–R03)
     f2-checkout-checkin/            F2Page.tsx   (R04–R06)
     f3-status-tracking/             F3Page.tsx   (R07–R09)
-    f4-overdue/                     F4Page.tsx   (R10–R12)
     f5-safety/                      F5Page.tsx   (R13–R15)
 ```
 

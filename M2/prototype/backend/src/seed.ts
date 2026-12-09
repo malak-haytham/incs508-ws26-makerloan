@@ -296,61 +296,6 @@ async function run() {
           occurredAt: loan.returnedAt ?? daysAgo(fixture.returnedDaysAgo),
         },
       );
-
-      const borrower = fixture.borrower;
-      const item = fixture.equipment;
-      const flaggedAt = new Date(loan.dueDate.getTime() + 60_000);
-      const remindedAt = new Date(flaggedAt.getTime() + 2 * 60_000);
-      const subject = `MakerLoan: "${item.name}" is overdue`;
-      const message = `Hello ${borrower.fullName}, the item "${item.name}" was due on ${loan.dueDate.toISOString()}. Please return it to the makerspace loan desk.`;
-
-      auditFixtures.push(
-        {
-          key: `overdue-flag-${fixture.key}`,
-          action: 'OVERDUE_FLAGGED',
-          actorId: 'system',
-          entityType: 'Loan',
-          entityId: loan.id,
-          metadata: { dueDate: loan.dueDate.toISOString(), requirement: 'R10' },
-          occurredAt: flaggedAt,
-        },
-        {
-          key: `overdue-reminder-${fixture.key}`,
-          action: 'OVERDUE_REMINDER_SENT',
-          actorId: 'system',
-          entityType: 'Loan',
-          entityId: loan.id,
-          metadata: {
-            channel: 'email',
-            to: borrower.email,
-            flaggedAt: flaggedAt.toISOString(),
-            sentAt: remindedAt.toISOString(),
-            delayMs: remindedAt.getTime() - flaggedAt.getTime(),
-            requirement: 'R11,R12',
-          },
-          occurredAt: remindedAt,
-        },
-      );
-
-      await notifications.updateOne(
-        { _id: fixtureId(`notification:overdue-reminder:${fixture.key}`) },
-        {
-          $setOnInsert: {
-            userId: String(borrower._id),
-            type: 'OVERDUE_REMINDER',
-            message,
-            read: false,
-            metadata: {
-              channel: 'email',
-              to: borrower.email,
-              subject,
-              loanId: loan.id,
-            },
-            createdAt: remindedAt,
-          },
-        },
-        { upsert: true },
-      ).exec();
     }
 
     for (const fixture of [
@@ -416,7 +361,6 @@ async function run() {
         _id: {
           $in: [
             safetyFailureNotificationId,
-            ...returnedLoans.map((fixture) => fixtureId(`notification:overdue-reminder:${fixture.key}`)),
           ],
         },
       }),

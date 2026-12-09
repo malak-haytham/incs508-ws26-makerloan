@@ -6,7 +6,6 @@ const features = [
   { number: '01', title: 'Availability & reservations', description: 'Browse shared equipment and manage reservations.', to: '/availability', icon: '⌕' },
   { number: '02', title: 'Check-out & check-in', description: 'Issue equipment and record returned items.', to: '/desk', icon: '⇄' },
   { number: '03', title: 'Item tracking', description: 'Follow equipment status and current location.', to: '/tracking', icon: '◎' },
-  { number: '04', title: 'Overdue handling', description: 'Review overdue loans and follow up with borrowers.', to: '/overdue', icon: '◷' },
   { number: '05', title: 'Safety briefings', description: 'Record completed briefings and check certification.', to: '/safety', icon: '✓' },
 ];
 

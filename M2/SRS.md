@@ -249,28 +249,29 @@ This feature lets staff see where an item is and who has it. It addresses lost e
 
 Source of each requirement (case description): R07 "Staff often do not know where an item is" (BG1). R08 "know at any time where each item is" (BG1). R09 "who is responsible for it" (BG1). "On Loan" means the same as "Checked Out" in BR-01 (see the glossary).
 
-### 4.4 F4: Overdue Handling
+### 4.4 F4: Overdue Handling (deleted in version 2.0)
+
+F4 was deleted in Milestone 2. Its requirements R10–R12 are kept below with their original version 1.0 text and the tag [deleted]. The system no longer flags overdue loans or sends reminders, and the prototype no longer contains F4. The numbers R10–R12 are not reused.
 
 #### 4.4.1 Description and Priority
 
-The system checks loans against their due date, flags the ones that are overdue and reminds the borrower, so the desk doesn't have to chase people by hand. This supports BG3. Priority: Medium.
+Original description (version 1.0): The system checks loans against their due date, flags the ones that are overdue and reminds the borrower, so the desk doesn't have to chase people by hand. This supports BG3. Priority: Medium.
+
+Reason for deletion: in the team's prioritization F4 had the highest risk and only modest value. Access to the university email service was still open, the reminder target in R11 was the team's own figure, and staff can still see each loan's due date in the list of items currently on loan (R06).
 
 #### 4.4.2 Stimulus/Response Sequences
 
-| Stimulus | Response |
-|---|---|
-| A loan passes its due date and time and the item has not been checked in | The system flags the loan as Overdue and sends the first reminder to the borrower's university email address |
-| Loan desk staff or the manager open the overdue page | The system shows overdue loans, reminders sent and how many reminders met the timing target |
+None in version 2.0. The two version 1.0 sequences (a loan passing its due date is flagged and the borrower is reminded; staff open the overdue page) no longer apply.
 
 #### 4.4.3 Functional Requirements
 
-| ID | Type | Requirement |
-|----|------|-------------|
-| R10 | Functional | When a loan's due date and time has passed and the item has not been checked in, the system shall flag the loan as Overdue so that loan desk assistants can see it in the list of active loans. |
-| R11 | Non-functional (timeliness) | The system shall send the first reminder for an overdue loan to the borrower within 15 minutes after the loan is flagged as Overdue, for at least 95% of overdue loans in a calendar month, measured as the difference between the flag timestamp and the reminder-sent timestamp in the system log. |
-| R12 | Constraint | Overdue reminders shall be sent only by email, through the university's existing email service, to the borrower's university account address. |
+[deleted] R10 (FR, F4): When a loan's due date and time has passed and the item has not been checked in, the system shall flag the loan as Overdue so that loan desk assistants can see it in the list of active loans.
 
-**Classification and source (case description)**
+[deleted] R11 (NFR, F4): The system shall send the first reminder for an overdue loan to the borrower within 15 minutes after the loan is flagged as Overdue, for at least 95% of overdue loans in a calendar month, measured as the difference between the flag timestamp and the reminder-sent timestamp in the system log.
+
+[deleted] R12 (C, F4): Overdue reminders shall be sent only by email, through the university's existing email service, to the borrower's university account address.
+
+**Classification and source (case description), as in version 1.0**
 
 | ID | Class | Where it comes from in the case | Business goal |
 |----|-------|---------------------------------|---------------|
@@ -278,7 +279,7 @@ The system checks loans against their due date, flags the ones that are overdue 
 | R11 | NFR (timeliness) | Case statement 7. The 15 minutes and 95% are the team's own target, not from the case | BG3 |
 | R12 | C | Case statement 7. The case leaves the notification channel open; the team chose email because borrowers already have university accounts (a known constraint) and the budget is small and fixed | BG3 |
 
-The channel in R12 follows from known constraints (existing university accounts, small fixed budget) and is to be confirmed with the client and University IT. R10 only uses "due date and time" and doesn't define loan periods. R10 defines when a loan becomes Overdue, and R06 (F2) shows that status in the list of active loans. R11 also requires that a first reminder is sent: an overdue loan without a reminder counts against the 95%. The prototype sends mock emails (assumption A-02).
+Effect of the deletion: R06 no longer shows an Overdue status (R06 is [modified] in section 4.2), R12 was the only constraint among the requirements (section 2.5), and TBD-F4-1 and TBD-F4-2 are closed (Appendix C). BG3 is no longer supported by a feature (section 1.4).
 
 ### 4.5 F5: Safety Verification
 
@@ -336,6 +337,8 @@ Desk assistants and the makerspace manager keep the equipment catalogue up to da
 
 [new] R18 (FR, F6): The system shall allow authorized staff to retire an equipment item, removing it from the public catalog and preventing it from being reserved or checked out.
 
+[new] R19 (NFR, F6): The system shall allow only loan desk assistants and the Makerspace Manager to add, edit or retire equipment catalog items; any other role shall receive an authorization error (HTTP 403), and the catalog shall stay unchanged.
+
 [new] R20 (NFR, F6): The system shall reflect each successful catalog addition, edit, or retirement in availability search results within 5 seconds after the catalog change is saved.
 
 **Classification and source (case description)**
@@ -345,6 +348,7 @@ Desk assistants and the makerspace manager keep the equipment catalogue up to da
 | R16 | FR | Scope: the equipment catalog is in scope, and the makerspace must digitise it instead of paper slips and spreadsheets. The manager, Mr. Jonas Richter, owns the catalogue. Feature F6 was added in Milestone 2 | BG1 |
 | R17 | FR | Scope: the equipment catalog is in scope. The case leaves the inventory categories and which items need a safety briefing open, so staff must be able to edit them. | BG1 |
 | R18 | FR | F6 feature: retiring equipment to keep the catalog up to date. | BG1 |
+| R19 | NFR (security, access control) | BG1: the catalogue is the record of what exists, so only the staff who run the desk and the makerspace may change it. Loan desk assistants process equipment and the Makerspace Manager (Mr. Jonas Richter) owns the catalogue. The case does not name the roles; the two roles are the team's choice (BR-04) | BG1 |
 | R20 | NFR (timeliness) | BG1 requires staff to know where each item is; the 5-second threshold is the team's own target and must be confirmed with the client | BG1 |
 
 ## 5. Other Nonfunctional Requirements
@@ -453,6 +457,7 @@ The system keeps data on users (with role and safety status), equipment (with st
 | R16 | `POST /api/catalog` (add item) and `GET /api/catalog`; "Add an item (R16)" form on the Equipment catalog page (/catalog) | Log in as desk@, add an item: it appears in the table and in the availability search with status Available; a borrower gets 403 |
 | R17 | `PATCH /api/catalog/:id`; "Edit an item (R17)" form on the Equipment catalog page (/catalog) | Log in as desk@, select an item, change its category and save: the table shows the new category, and the timing line confirms the change in the availability search |
 | R18 | PATCH /api/catalog/:id/retire; "Retire" button on the Equipment catalog page (/catalog) | Log in as desk@, click Retire on an item: the item's status changes to RETIRED, and it disappears from the F1 search and F3 tracking dropdown |
+| R19 | Role checks (desk assistant and manager only) on `POST /api/catalog`, `PATCH /api/catalog/:id` and `PATCH /api/catalog/:id/retire`; the Equipment catalog page (/catalog) is hidden from other roles | As desk@ or manager@ the three calls succeed; as student@ or safety@ each returns 403 and the catalog is unchanged; logged out they return 401 |
 ## Appendix C: To Be Determined List
 
 - **TBD-F1-1:** Number of items in the real makerspace catalogue (the prototype has 7, assumption A-01), to be confirmed with the Makerspace Manager.

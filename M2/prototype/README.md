@@ -104,5 +104,5 @@ Types follow the SRS (`../SRS.md`): FR = functional, NFR = non-functional, C = c
 
 ## Notes
 - Never commit `.env` files; they contain database credentials.
-- Work on your own branch and open a pull request into `Itr1`.
+- Work on your own branch and open a pull request into `Itr2`.
 - AI-assisted work is logged in `../../AI-USE.md`.

@@ -17,7 +17,3 @@ export class Reservation {
   @Prop({ enum: ReservationStatus, default: ReservationStatus.ACTIVE }) status: ReservationStatus;
 }
 export const ReservationSchema = SchemaFactory.createForClass(Reservation);
-ReservationSchema.index(
-  { equipment: 1, reservedFor: 1 },
-  { unique: true, partialFilterExpression: { status: ReservationStatus.ACTIVE } },
-);

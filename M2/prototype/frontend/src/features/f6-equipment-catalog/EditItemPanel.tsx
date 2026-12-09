@@ -51,7 +51,7 @@ export default function EditItemPanel({ items, onChanged }: Props) {
 
   return (
     <section className="f6-card" data-req="R17">
-      <h2>Edit equipment</h2>
+      <h2>Edit an item (R17)</h2>
       {error && <p className="f6-error" role="alert">{error}</p>}
       <form className="f6-form" onSubmit={handleSubmit}>
         <label className="f6-label" htmlFor="f6-edit-item">Item</label>

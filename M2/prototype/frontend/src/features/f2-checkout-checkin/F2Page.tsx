@@ -128,7 +128,7 @@ export default function F2Page() {
 
   return (
     <section className="f2">
-      <header className="workspace-heading"><div><h1>Loan desk</h1><p>Issue equipment and record returns.</p></div></header>
+      <h2>Desk: Check-out &amp; Check-in</h2>
 
       {loadError && (
         <RequestError message={loadError} onRetry={load} retrying={loading} />
@@ -139,18 +139,18 @@ export default function F2Page() {
         <h3>Check out an item</h3>
         <div className="f2-body">
           <form className="f2-form" onSubmit={submitCheckout}>
-            <div className="f2-field">
-              <label htmlFor="checkout-borrower">Borrower</label>
-              <select id="checkout-borrower" value={borrowerId} onChange={(e) => setBorrowerId(e.target.value)} required disabled={loading || checkingOut}>
+            <label>
+              Borrower
+              <select value={borrowerId} onChange={(e) => setBorrowerId(e.target.value)} required disabled={loading || checkingOut}>
                 <option value="">Select a borrower</option>
                 {borrowers.map((b) => (
                   <option key={b._id} value={b._id}>{b.fullName} ({b.email})</option>
                 ))}
               </select>
-            </div>
-            <div className="f2-field">
-              <label htmlFor="checkout-item">Item</label>
-              <select id="checkout-item" value={equipmentId} onChange={(e) => setEquipmentId(e.target.value)} required disabled={loading || checkingOut}>
+            </label>
+            <label>
+              Item
+              <select value={equipmentId} onChange={(e) => setEquipmentId(e.target.value)} required disabled={loading || checkingOut}>
                 <option value="">Select an item</option>
                 {items.map((i) => (
                   <option key={i._id} value={i._id}>
@@ -158,11 +158,11 @@ export default function F2Page() {
                   </option>
                 ))}
               </select>
-            </div>
-            <div className="f2-field">
-              <label htmlFor="checkout-due">Due date</label>
-              <input id="checkout-due" type="date" value={dueDate} min={tomorrow()} onChange={(e) => setDueDate(e.target.value)} required disabled={checkingOut} />
-            </div>
+            </label>
+            <label>
+              Due date
+              <input type="date" value={dueDate} min={tomorrow()} onChange={(e) => setDueDate(e.target.value)} required disabled={checkingOut} />
+            </label>
             <div className="f2-actions">
               <button className="f2-btn" type="submit" disabled={checkingOut || loading}>
                 {checkingOut ? 'Checking out...' : 'Check out'}
@@ -178,18 +178,18 @@ export default function F2Page() {
           <div className="f2-body">
             <p className="f2-muted">Borrowed by {returning.borrower.fullName}</p>
             <form className="f2-form" onSubmit={submitCheckin}>
-              <div className="f2-field">
-                <label htmlFor="checkin-condition">Condition on return</label>
-                <select id="checkin-condition" value={condition} onChange={(e) => setCondition(e.target.value as Condition)} disabled={checkingIn}>
+              <label>
+                Condition on return
+                <select value={condition} onChange={(e) => setCondition(e.target.value as Condition)} disabled={checkingIn}>
                   {(Object.keys(CONDITION_LABELS) as Condition[]).map((c) => (
                     <option key={c} value={c}>{CONDITION_LABELS[c]}</option>
                   ))}
                 </select>
-              </div>
-              <div className="f2-field">
-                <label htmlFor="checkin-notes">Notes (optional)</label>
-                <textarea id="checkin-notes" rows={3} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. cracked USB cable" disabled={checkingIn} />
-              </div>
+              </label>
+              <label>
+                Notes (optional)
+                <textarea rows={3} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. cracked USB cable" disabled={checkingIn} />
+              </label>
               <div className="f2-actions">
                 <button className="f2-btn" type="submit" disabled={checkingIn}>
                   {checkingIn ? 'Saving...' : 'Confirm return'}
@@ -211,7 +211,6 @@ export default function F2Page() {
           ) : loans.length === 0 ? (
             <p className="f2-muted">No items are out right now.</p>
           ) : (
-            <div className="table-scroll" role="region" aria-label="Active loans" tabIndex={0}>
             <table className="f2-table">
               <thead>
                 <tr><th>Item</th><th>Borrower</th><th>Due</th><th>Status</th><th></th></tr>
@@ -228,7 +227,6 @@ export default function F2Page() {
                 ))}
               </tbody>
             </table>
-            </div>
           )}
         </div>
       </div>

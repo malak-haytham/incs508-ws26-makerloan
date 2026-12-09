@@ -154,13 +154,14 @@ export default function F1Page() {
 
   return (
     <section className="f1">
-      <header className="workspace-heading"><h1>Availability &amp; reservations</h1></header>
+      <p className="f1-eyebrow">F1 · R01–R03</p>
+      <h2>Equipment availability &amp; reservations</h2>
       <p className="f1-lead">
         Search the catalogue, see what is Available, Reserved or Checked Out, and reserve an item for a future day.
       </p>
 
       <div className="f1-card" data-req="R01">
-        <h2 className="f1-card-title">Search equipment</h2>
+        <h3>Search equipment</h3>
         <div className="f1-body">
           <form
             className="f1-search"
@@ -195,7 +196,7 @@ export default function F1Page() {
             <RequestError key={failure.id} message={failure.message} onRetry={failure.retry} retrying={searching || reservationsLoading || busyAction !== ''} />
           ))}
 
-          <div className="f1-scroll" role="region" aria-label="Equipment search results" tabIndex={0}>
+          <div className="f1-scroll">
             <table className="f1-table">
               <thead>
                 <tr>
@@ -278,9 +279,9 @@ export default function F1Page() {
 
       {canReserve && (
         <div className="f1-card">
-          <h2 className="f1-card-title">My reservations</h2>
+          <h3>My reservations</h3>
           <div className="f1-body">
-            <div className="f1-scroll" role="region" aria-label="My reservations" tabIndex={0}>
+            <div className="f1-scroll">
               <table className="f1-table">
                 <thead>
                   <tr>

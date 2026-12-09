@@ -50,6 +50,13 @@ a { color: inherit; }
 ::selection { color: #fff; background: var(--color-navy); }
 :focus-visible { outline: 3px solid rgb(131 166 206 / 58%); outline-offset: 3px; }
 :where([id]) { scroll-margin-top: calc(var(--app-header-height, 70px) + 1rem); }
+.app-content > * { animation: ui-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both; will-change: transform, opacity; }
+
+@keyframes ui-enter {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 html[data-theme='dark'] .app-topbar { background: rgb(29 41 56 / 96%); }
 html[data-theme='dark'] .app-topbar,
 html[data-theme='dark'] .app-footer,
@@ -84,6 +91,12 @@ html[data-theme='dark'] .f2 h2,
 html[data-theme='dark'] .f2-form label,
 html[data-theme='dark'] .f2-table td,
 html[data-theme='dark'] .safety-page,
+html[data-theme='dark'] .home-welcome-row h2,
+html[data-theme='dark'] .home-section-eyebrow,
+html[data-theme='dark'] .home-note-mark,
+html[data-theme='dark'] .home-feature-card h3,
+html[data-theme='dark'] .home-feature-card p,
+html[data-theme='dark'] .home-feature-action,
 html[data-theme='dark'] .module-workspace-card h2,
 html[data-theme='dark'] .module-help-card h2 { color: #e7edf6; }
 html[data-theme='dark'] .login-form > input,
@@ -109,7 +122,11 @@ html[data-theme='dark'] .f2 { --ink: #e7edf6; --slate: #c1ccdc; }
 html[data-theme='dark'] .safety-eyebrow { color: #c5d3ec; }
 html[data-theme='dark'] .f1-badge.AVAILABLE,
 html[data-theme='dark'] .f2-badge.ACTIVE,
-html[data-theme='dark'] .is-certified { color: #e7edf6; }
+html[data-theme='dark'] .is-certified,
+html[data-theme='dark'] .home-feature-icon { color: #e7edf6; }
+html[data-theme='dark'] .home-note { background: #342d3b; border-color: #57445b; }
+html[data-theme='dark'] .home-note p,
+html[data-theme='dark'] .home-note strong { color: #e7edf6; }
 html[data-theme='dark'] .access-card a { color: #fff; }
 html[data-theme='dark'] .sidebar-version,
 html[data-theme='dark'] .sidebar-section-label { color: #b5c7e2; }
@@ -181,11 +198,5 @@ html[data-theme='dark'] .toast-message { background: #1b4934; color: #fff; }
 @keyframes app-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .app-content > *, .home-feature-card { will-change: auto; }
 }
-
-:root { --color-danger: #a32f50; --color-success: #176744; }
-html[data-theme='dark'] { --color-danger: #ff9eb6; --color-success: #9be0bb; }
-.workspace-heading { align-items: end; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
-.workspace-heading h1 { color: var(--color-ink); font-size: clamp(1.75rem, 3.6vw, 2.65rem); letter-spacing: -0.045em; line-height: 1.1; margin: 0; }
-.workspace-heading p { color: var(--color-muted); line-height: 1.5; margin: 8px 0 0; }
-.table-scroll { max-width: 100%; overflow-x: auto; }

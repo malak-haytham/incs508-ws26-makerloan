@@ -122,7 +122,7 @@
 
 .app-content { flex: 1; min-width: 0; padding: 31px clamp(20px, 3.3vw, 48px) 42px; }
 .app-footer { align-items: center; border-top: 1px solid var(--color-line); color: var(--color-slate); display: flex; font-size: 0.7rem; justify-content: space-between; margin: 0 clamp(20px, 3.3vw, 48px); padding: 17px 0 19px; }
-.app-footer span:first-child { color: var(--color-ink); font-weight: 750; }
+.app-footer span:first-child { color: var(--color-slate); font-weight: 750; }
 .mobile-menu-button { display: none; }
 .sidebar-scrim { display: none; }
 
@@ -169,12 +169,3 @@
 }
 
 html[data-theme='dark'] .theme-toggle { border-color: var(--color-line); color: #e7edf6; }
-
-.skip-link { background: var(--color-surface); border: 1px solid var(--color-blue); border-radius: 8px; color: var(--color-ink); left: 12px; padding: 12px; position: fixed; top: 12px; transform: translateY(-150%); z-index: 50; }
-.skip-link:focus { transform: none; }
-.app-sidebar { overflow-y: auto; }
-.nav-item.is-active:hover { background: var(--color-blush); color: var(--color-navy); }
-@media (max-width: 760px) {
-  .app-sidebar { height: 100dvh; min-height: 0; visibility: hidden; }
-  .app-sidebar.is-open { visibility: visible; }
-}

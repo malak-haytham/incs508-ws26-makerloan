@@ -19,6 +19,7 @@ interface EquipmentItem {
 export default function F3Page() {
   const { showToast } = useToast();
   const [equipmentList, setEquipmentList] = useState<EquipmentItem[]>([]);
+  const [includeRetired, setIncludeRetired] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [currentItem, setCurrentItem] = useState<EquipmentItem | null>(null);
   const [newStatus, setNewStatus] = useState('AVAILABLE');
@@ -33,7 +34,7 @@ export default function F3Page() {
   const loadList = useCallback(async () => {
     setLoading(true);
     try {
-      setEquipmentList((await api.get<EquipmentItem[]>('/tracking/all')).data);
+      setEquipmentList((await api.get<EquipmentItem[]>('/tracking/all', { params: { includeRetired } })).data);
       setError('');
       retryAction.current = null;
     } catch (requestError) {
@@ -42,7 +43,7 @@ export default function F3Page() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [includeRetired]);
 
   const loadItem = useCallback(async (id: string) => {
     setLoadingItem(true);
@@ -98,14 +99,23 @@ export default function F3Page() {
   return (
     <main className="f3-page">
       <section className="f3-card">
-        <p className="f3-eyebrow">F3 · R07–R09</p>
-        <h1>Item status &amp; tracking</h1>
+        <h1>Item tracking</h1>
         <p className="f3-lead">View and update the physical location and status of equipment.</p>
 
         {error && <RequestError message={error} onRetry={() => retryAction.current?.()} retrying={loading || loadingItem || updating} />}
 
+        <label className="f3-retired-filter">
+          <input type="checkbox" checked={includeRetired} disabled={loading || loadingItem || updating} onChange={(event) => {
+            setIncludeRetired(event.target.checked);
+            if (!event.target.checked && currentItem?.status === 'RETIRED') {
+              setSelectedId('');
+              setCurrentItem(null);
+            }
+          }} />
+          Include retired equipment
+        </label>
         <label className="f3-label" htmlFor="tracking-item">Select equipment</label>
-        <select id="tracking-item" className="f3-control" value={selectedId} onChange={(event) => void handleSelectItem(event.target.value)} disabled={loading || loadingItem}>
+        <select id="tracking-item" className="f3-control" value={selectedId} onChange={(event) => void handleSelectItem(event.target.value)} disabled={loading || loadingItem || updating}>
           <option value="">{loading ? 'Loading equipment…' : 'Choose an item'}</option>
           {equipmentList.map((item) => <option key={item._id} value={item._id}>{item.name} ({item.category})</option>)}
         </select>
@@ -119,7 +129,7 @@ export default function F3Page() {
               <p><strong>Current location:</strong> {currentItem.location}</p>
             </div>
 
-            <form className="f3-form" onSubmit={handleUpdate}>
+            {currentItem.status !== 'RETIRED' && <form className="f3-form" onSubmit={handleUpdate}>
               <h2>Update item</h2>
               <label className="f3-label" htmlFor="tracking-status">New status</label>
               <select id="tracking-status" className="f3-control" value={newStatus} onChange={(event) => setNewStatus(event.target.value)} data-req="R08" disabled={updating}>
@@ -133,7 +143,7 @@ export default function F3Page() {
               <button className="f3-submit" type="submit" data-req="R08 R09" disabled={updating}>
                 {updating ? 'Updating…' : 'Update status'}
               </button>
-            </form>
+            </form>}
           </>
         )}
       </section>

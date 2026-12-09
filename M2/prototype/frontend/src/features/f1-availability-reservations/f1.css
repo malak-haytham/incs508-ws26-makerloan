@@ -32,7 +32,7 @@
   overflow: hidden;
 }
 
-.f1-card h3 {
+.f1-card .f1-card-title {
   margin: 0;
   padding: 0.6rem 1rem;
   background: var(--color-navy);

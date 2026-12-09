@@ -102,6 +102,7 @@ Types follow the SRS (`../SRS.md`): FR = functional, NFR = non-functional, C = c
 | R14 | F5 | FR | `POST /api/loans/checkout` (safety gate), `GET /api/safety/status/:borrowerId` | Check-out & check-in; Safety briefings |
 | R15 | F5 | NFR | `GET /api/safety/borrowers`, `GET /api/safety/briefings`, `GET /api/safety/status/:borrowerId`, `POST /api/safety/briefings` (role guards) | Safety briefings |
 | R17 | F6 | FR | `PATCH /api/catalog/:id` | Equipment catalog: "Edit an item (R17)" form |
+| R20 | F6 | NFR | `GET /api/availability` (catalog changes appear in search results within 5 seconds) | Equipment catalog: Add, Edit and Retire actions; Availability & reservations: timing line under the search form |
 
 ## Notes
 - Never commit `.env` files; they contain database credentials.

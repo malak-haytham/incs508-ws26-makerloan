@@ -114,7 +114,7 @@ Types follow the SRS (`../SRS.md`): FR = functional, NFR = non-functional, C = c
 | R16 | F6 | FR | `POST /api/catalog` | Equipment catalog: Add equipment |
 | R17 | F6 | FR | `PATCH /api/catalog/:id` | Equipment catalog: Edit equipment form |
 | R18 | F6 | FR | `PATCH /api/catalog/:id/retire` | Equipment catalog: Retire |
-| R19 | F6 | NFR | Role guards on catalog writes | Equipment catalog is available to desk assistants and managers |
+| R19 | F6 | NFR | `POST /api/catalog`, `PATCH /api/catalog/:id`, `PATCH /api/catalog/:id/retire` (role guards: desk assistant and manager only; other roles get 403 and the catalog is unchanged) | Equipment catalog: page and sidebar link shown only to desk assistants and managers; other roles see "Access restricted" |
 | R20 | F6 | NFR | `GET /api/availability` (catalog changes appear in search results within 5 seconds) | Equipment catalog: Add, Edit and Retire actions; Availability & reservations: timing line under the search form |
 
 ## Browser acceptance results

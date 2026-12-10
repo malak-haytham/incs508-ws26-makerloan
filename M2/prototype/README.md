@@ -53,7 +53,7 @@ Backend only: log in via **Auth → POST /api/auth/login** in Swagger; the sessi
 - **Availability and reservations.** The Demo Camera Kit is reserved today for Sara Student. The Digital Caliper has a reservation for tomorrow under the same account. The Portable Tripod has a cancelled reservation, and Cem Certified has a fulfilled reservation linked to a returned electronics-kit loan. The Demo Laptop shows as checked out.
 - **Loan desk and tracking.** Check out the Demo Camera Kit to a different borrower to verify the reservation conflict, then to Sara to fulfill it. Verify the holder and location in Item tracking. Return it with condition Damaged and a note and confirm it leaves the active loans list. The Jigsaw is an in-house-only checkout rejection case.
 - **Safety.** Try issuing the Cordless Drill to Stefan Staff before and after recording a briefing as the safety officer. Cem Certified and Lea Hoffmann have existing briefings. Borrower accounts cannot access the safety records.
-- **Catalog.** The retired camera is visible in the catalog and hidden from availability, the default tracking list, and checkout. In Item tracking, use **Include retired equipment** to inspect its status and location. Sign in as a desk assistant or manager to add, edit and retire a test item. Verify each change with the catalog's five-second availability check. Borrower and safety officer accounts are denied catalog writes.
+- **Catalog.** The retired camera still shows on the staff catalog page, but it is hidden from borrowers in availability, from the default tracking list, and from checkout. In Item tracking, use **Include retired equipment** to inspect its status and location. Sign in as a desk assistant or manager to add, edit and retire a test item. Verify each change with the catalog's five-second availability check. Borrower and safety officer accounts are denied catalog writes.
 
 The login page's **Demo accounts** selector can fill any seeded account. Use a fresh database name when repeating tests that change fixture state, such as fulfilling a reservation or certifying a borrower.
 
@@ -65,8 +65,8 @@ The login page's **Demo accounts** selector can fill any seeded account. Use a f
 | F2 Check-out and check-in at the desk | `backend/src/features/f2-checkout-checkin` | `frontend/src/features/f2-checkout-checkin` | Renad Hesham | R04–R06 |
 | F3 Item status and location tracking | `backend/src/features/f3-status-tracking` | `frontend/src/features/f3-status-tracking` | Arwa Ismail | R07–R09 |
 | F4 Overdue handling (deleted in Milestone 2; code removed) | none | none | Mohamed Amro | R10–R12 (deleted) |
-| F6 Equipment catalog | `backend/src/features/f6-equipment-catalog` | `frontend/src/features/f6-equipment-catalog` | Team | R16–R20 |
 | F5 Safety briefing verification | `backend/src/features/f5-safety` | `frontend/src/features/f5-safety` | Marwan Abdelaal | R13–R15 |
+| F6 Equipment catalog | `backend/src/features/f6-equipment-catalog` | `frontend/src/features/f6-equipment-catalog` | Team | R16–R20 |
 
 ## Demo walkthrough (full loan lifecycle)
 

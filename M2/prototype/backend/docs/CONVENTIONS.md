@@ -43,4 +43,4 @@ Throw Nest `HttpException`s (`BadRequestException`, `ConflictException`, …) �
 - Do not invent limits (loan periods, max items, grace periods) that the requirement text doesn't state. Put the number in the requirement first, then in code.
 - Never return `passwordHash` / `refreshTokenHash` (schema `toJSON` already strips them).
 - Tokens only in httpOnly cookies, never in a response body.
-- Requirement IDs (R01–R15) in every endpoint's Swagger description → feeds the traceability table.
+- Requirement IDs (R01–R20) in every endpoint's Swagger description → feeds the traceability table.

@@ -1,6 +1,6 @@
 # AI Use Log
 
-AI was used for the prototype and for parts of the SRS. Every AI-assisted interaction is logged below, including the SRS work (Malak Haytham, rows 14, 15 and 29 to 34; Marwan Abdelaal, row 24). Where a row says the requirement wording is the member's own, the AI did not change it.
+AI was used for the prototype and for parts of the SRS. Every AI-assisted interaction is logged below, including the SRS work (Malak Haytham, rows 14, 15, 29 to 34, 44 and 47; Marwan Abdelaal, rows 24 and 36; Mohamed Amro, row 39). Where a row says the requirement wording is the member's own, the AI did not change it.
 
 Log every AI-assisted interaction (prototype and SRS) below.
 

@@ -58,7 +58,7 @@ Read [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) before writing code. Key point
 - Errors have the shape `{ statusCode, message, error, timestamp, path }`.
 - Check-out and check-in call `AuditService.log()`; safety-briefing failures call `NotificationsService.notify()`.
 - Check-out is blocked when the item requires a safety briefing and the borrower's `safetyCertified` is false.
-- Every endpoint documents its requirement ID (R01–R15) in its Swagger description.
+- Every endpoint documents its requirement ID (R01–R20) in its Swagger description.
 
 ## Troubleshooting
 - **`MongoParseError: Invalid scheme`**: `MONGO_URI` doesn't start with `mongodb://` or `mongodb+srv://` (often the name is repeated, `MONGO_URI=MONGO_URI=...`).

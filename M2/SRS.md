@@ -456,9 +456,10 @@ The system keeps data on users (with role and safety status), equipment (with st
 | R15 | Role checks on the F5 safety endpoints; Safety briefings page | Desk, manager and safety officer succeed; a student gets 403; a logged-out user gets 401 |
 | R16 | `POST /api/catalog` (add item) and `GET /api/catalog`; "Add an item (R16)" form on the Equipment catalog page (/catalog) | Log in as desk@, add an item: it appears in the table and in the availability search with status Available; a borrower gets 403 |
 | R17 | `PATCH /api/catalog/:id`; "Edit an item (R17)" form on the Equipment catalog page (/catalog) | Log in as desk@, select an item, change its category and save: the table shows the new category, and the timing line confirms the change in the availability search |
-| R18 | PATCH /api/catalog/:id/retire; "Retire" button on the Equipment catalog page (/catalog) | Log in as desk@, click Retire on an item: the item's status changes to RETIRED, and it disappears from the F1 search and F3 tracking dropdown |
+| R18 | `PATCH /api/catalog/:id/retire`; "Retire" button on the Equipment catalog page (/catalog) | Log in as desk@, click Retire on an item: the item's status changes to RETIRED, and it disappears from the F1 search and F3 tracking dropdown |
 | R19 | Role checks (desk assistant and manager only) on `POST /api/catalog`, `PATCH /api/catalog/:id` and `PATCH /api/catalog/:id/retire`; the Equipment catalog page (/catalog) is hidden from other roles | As desk@ or manager@ the three calls succeed; as student@ or safety@ each returns 403 and the catalog is unchanged; logged out they return 401 |
 | R20 | The Add, Edit and Retire actions on the Equipment catalog page (`/catalog`) and `GET /api/availability`; the R20 timing line on the page | Log in as desk@, add, edit or retire an item and search for it in Availability: the change shows within 5 seconds (check the timing line) |
+
 ## Appendix C: To Be Determined List
 
 - **TBD-F1-1:** Number of items in the real makerspace catalogue (the prototype has 7, assumption A-01), to be confirmed with the Makerspace Manager.

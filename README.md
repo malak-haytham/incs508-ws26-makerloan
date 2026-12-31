@@ -3,8 +3,9 @@
 **Course:** INCS508 / CSEN406 Requirements Engineering, Winter 2026
 **Institution:** German International University (GIU)
 **Case:** MakerLoan (Equipment Loans for a University Makerspace)
-**Milestone:** M1 (SRS and Prototype)
-**Submission branch:** `Itr1`
+**Milestone:** M2 (SRS and Prototype)
+**Submission branch:** `Itr2`
+**Prototype video:** [https://drive.google.com/your-link](https://drive.google.com/drive/folders/1Wg_EqWTBr8jq0nUeezOEJsLkuhW_S4Dz?usp=drive_link)
 
 ## Team
 
